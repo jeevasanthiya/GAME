@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>G0407 – Magnetic Field | Physics Puzzle Game</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app-root">
+    <!-- Animated Backdrop Canvas for Menu / Select / Tutorial / Victory -->
+    <canvas id="menu-bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- 1. MAIN MENU -->
+    <section id="screen-menu" class="screen active">
+      <div class="menu-shell">
+        <div class="menu-emblem-row">
+          <img src="assets/images/lab-emblem.svg" alt="G0407 Emblem" class="lab-emblem" />
+          <span class="game-code-badge">PHYSICS CORE · G0407</span>
+        </div>
+
+        <h1 class="game-title" data-text="MAGNETIC FIELD">MAGNETIC FIELD</h1>
+        <p class="game-subtitle">Master the Power of Magnetism</p>
+
+        <div class="menu-progress-card">
+          <div class="progress-header">
+            <span id="menu-completed-text">0 / 4 Levels Completed</span>
+            <span id="menu-score-text">Best Total Score: 0</span>
+          </div>
+          <div class="progress-track">
+            <div id="menu-progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-menu-play" class="btn btn-primary btn-lg">▶ Play Game</button>
+          <button id="btn-menu-levels" class="btn btn-secondary btn-lg">◈ Level Selection</button>
+          <div class="menu-actions-row">
+            <button id="btn-menu-tutorial" class="btn btn-glass">? How to Play</button>
+            <button id="btn-menu-settings" class="btn btn-glass">⚙ Settings</button>
+            <button id="btn-menu-sound" class="btn btn-glass">🔊 Sound: ON</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LEVEL SELECTION -->
+    <section id="screen-level-select" class="screen">
+      <div class="panel-container">
+        <header class="panel-header">
+          <div>
+            <span class="eyebrow">SECTOR MATRIX</span>
+            <h2>Select Magnetic Lab Sector</h2>
+          </div>
+          <button id="btn-levels-back" class="btn btn-glass">← Main Menu</button>
+        </header>
+        <div id="level-cards-grid" class="level-grid"></div>
+      </div>
+    </section>
+
+    <!-- 3. HOW TO PLAY / TUTORIAL -->
+    <section id="screen-tutorial" class="screen">
+      <div class="panel-container tutorial-panel">
+        <header class="panel-header">
+          <div>
+            <span class="eyebrow">LABORATORY BRIEFING</span>
+            <h2>How to Play</h2>
+          </div>
+          <button id="btn-tutorial-back" class="btn btn-glass">← Main Menu</button>
+        </header>
+
+        <div class="tutorial-grid">
+          <div class="tut-card accent-cyan">
+            <h3>1. Magnetic Generators</h3>
+            <p>Click or tap any generator to toggle it <strong>ON / OFF</strong> and select it. Use the bottom Control Dock or hotkeys to shape your field.</p>
+            <ul>
+              <li><span class="tag-pos">+ ATTRACT (Cyan)</span> Pulls Ferrous &amp; − orbs inward.</li>
+              <li><span class="tag-neg">− REPEL (Magenta)</span> Pushes Ferrous &amp; − orbs outward.</li>
+              <li><strong>Strength (1–3):</strong> Higher power boosts range &amp; force, but drains more energy.</li>
+              <li><strong>Omni vs Beam:</strong> Switch to <em>BEAM</em> and drag the aim handle to focus force in a cone!</li>
+            </ul>
+          </div>
+
+          <div class="tut-card accent-purple">
+            <h3>2. Metal Orbs &amp; Polarity</h3>
+            <ul>
+              <li><span class="orb-chip chip-fe">Fe</span> <strong>Ferrous Orb:</strong> Attracted by +, Repelled by −.</li>
+              <li><span class="orb-chip chip-pos">+</span> <strong>Positive Core:</strong> Opposite poles attract! Attracted by −, Repelled by +.</li>
+              <li><span class="orb-chip chip-neg">−</span> <strong>Negative Core:</strong> Attracted by +, Repelled by −.</li>
+              <li><span class="orb-chip chip-master">★</span> <strong>Master Core:</strong> Ignites the Level 4 Fusion Core!</li>
+            </ul>
+          </div>
+
+          <div class="tut-card accent-emerald">
+            <h3>3. Lab Mechanisms</h3>
+            <ul>
+              <li><strong>Switches &amp; Gates:</strong> Roll an orb over a switch pad to unlock matching gates. Timed switches show a countdown ring!</li>
+              <li><strong>Recharge Stations (+⚡):</strong> Restore magnetic energy mid-run.</li>
+              <li><strong>Interference Zones:</strong> Purple static fields weaken magnetic pull by 65%.</li>
+              <li><strong>Plasma Hazards:</strong> Disintegrate orbs on contact (−75 pts &amp; respawn).</li>
+            </ul>
+          </div>
+
+          <div class="tut-card accent-gold">
+            <h3>4. Controls &amp; Shortcuts</h3>
+            <div class="shortcut-list">
+              <div><kbd>Click / Tap</kbd><span>Toggle &amp; select generator</span></div>
+              <div><kbd>Right-Click / Q</kbd><span>Flip polarity (+ / −)</span></div>
+              <div><kbd>1</kbd>–<kbd>9</kbd><span>Select generator 1–9</span></div>
+              <div><kbd>E</kbd> / <kbd>Enter</kbd><span>Power ON / OFF</span></div>
+              <div><kbd>B</kbd> &amp; <kbd>←</kbd><kbd>→</kbd><span>Toggle Beam &amp; rotate aim</span></div>
+              <div><kbd>Space</kbd> / <kbd>Esc</kbd><span>Pause / Resume</span></div>
+              <div><kbd>R</kbd> / <kbd>M</kbd><span>Restart level / Mute audio</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tutorial-footer">
+          <button id="btn-tutorial-start" class="btn btn-primary btn-lg">▶ Launch Game</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. GAMEPLAY SCREEN (HUD + CANVAS + GENERATOR DOCK) -->
+    <section id="screen-playing" class="screen">
+      <header class="hud-top">
+        <div class="hud-group hud-left">
+          <div class="hud-pill hud-level-pill">
+            <span class="hud-lbl">SECTOR</span>
+            <strong id="hud-level">LVL 1: Magnetic Basics</strong>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-lbl">SCORE</span>
+            <strong id="hud-score" class="hud-score-val">0</strong>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-lbl">TIMER</span>
+            <strong id="hud-timer" class="hud-timer-val">02:00</strong>
+          </div>
+        </div>
+
+        <div class="hud-group hud-center">
+          <div class="hud-meter-card">
+            <div class="meter-head">
+              <span class="hud-lbl">MAGNETIC ENERGY</span>
+              <strong id="hud-energy-text">100 / 100 ⚡</strong>
+            </div>
+            <div class="meter-track">
+              <div id="hud-energy-bar" class="meter-fill energy-fill" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="hud-meter-card">
+            <div class="meter-head">
+              <span class="hud-lbl">DELIVERED</span>
+              <strong id="hud-delivered">0 / 1</strong>
+            </div>
+            <div class="meter-track">
+              <div id="hud-progress-fill" class="meter-fill delivery-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <button id="btn-hud-sound" class="btn-icon" title="Mute Audio (M)">🔊</button>
+          <button id="btn-hud-restart" class="btn-icon" title="Restart Level (R)">↻</button>
+          <button id="btn-hud-pause" class="btn-icon" title="Pause (Space)">⏸</button>
+        </div>
+      </header>
+
+      <div class="objective-strip">
+        <span class="obj-badge">OBJECTIVE</span>
+        <span id="hud-objective" class="obj-text">Guide the Ferrous Orb to the Goal Portal.</span>
+      </div>
+
+      <div class="canvas-stage">
+        <div id="hud-tutorial-banner" class="tutorial-banner" role="status">
+          <span class="tut-pulse">💡</span>
+          <span id="hud-tutorial-text"></span>
+        </div>
+        <canvas id="game-canvas"></canvas>
+      </div>
+
+      <footer class="generator-dock">
+        <div id="gen-tabs" class="gen-tabs"></div>
+        <div class="gen-controls">
+          <span id="gen-selected-label" class="gen-badge">G1</span>
+          <button id="btn-gen-power" class="dock-btn dock-power">POWER: OFF</button>
+          <button id="btn-gen-polarity" class="dock-btn dock-polarity is-pos">+ ATTRACT</button>
+          <div class="strength-group" role="group" aria-label="Field Strength">
+            <span class="dock-lbl">STRENGTH</span>
+            <button id="btn-strength-1" class="dock-chip">LOW</button>
+            <button id="btn-strength-2" class="dock-chip active">MED</button>
+            <button id="btn-strength-3" class="dock-chip">HIGH</button>
+          </div>
+          <button id="btn-gen-mode" class="dock-btn dock-mode">MODE: OMNI 360°</button>
+          <div id="gen-angle-wrap" class="angle-wrap">
+            <span class="dock-lbl">AIM</span>
+            <input id="gen-angle-slider" type="range" min="0" max="359" value="0" />
+            <span id="gen-angle-val" class="angle-val">0°</span>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- 5. PAUSED OVERLAY -->
+    <div id="overlay-paused" class="overlay">
+      <div class="modal-card">
+        <span class="eyebrow">SIMULATION HALTED</span>
+        <h2>Game Paused</h2>
+        <div class="modal-actions">
+          <button id="btn-pause-resume" class="btn btn-primary">▶ Resume</button>
+          <button id="btn-pause-restart" class="btn btn-secondary">↻ Restart Level</button>
+          <button id="btn-pause-settings" class="btn btn-glass">⚙ Settings</button>
+          <button id="btn-pause-levels" class="btn btn-glass">◈ Level Select</button>
+          <button id="btn-pause-menu" class="btn btn-glass">⌂ Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. LEVEL COMPLETE OVERLAY -->
+    <div id="overlay-level-complete" class="overlay">
+      <div class="modal-card modal-wide">
+        <span class="eyebrow">SECTOR STABILIZED</span>
+        <h2 id="complete-level-title">Level 1: Magnetic Basics</h2>
+        <div id="complete-rating-badge" class="rating-badge rating-gold">★★★</div>
+        <p id="complete-rating-text" class="rating-title">GOLD PERFORMANCE</p>
+
+        <div class="result-stats-row">
+          <div class="res-box">
+            <span>FINAL SCORE</span>
+            <strong id="complete-score">0</strong>
+          </div>
+          <div class="res-box">
+            <span>TIME</span>
+            <strong id="complete-time">00:00</strong>
+          </div>
+          <div class="res-box">
+            <span>ENERGY LEFT</span>
+            <strong id="complete-energy">0 ⚡</strong>
+          </div>
+        </div>
+
+        <div id="complete-breakdown" class="score-breakdown"></div>
+
+        <div class="modal-actions modal-actions-row">
+          <button id="btn-complete-next" class="btn btn-primary">Next Level ▶</button>
+          <button id="btn-complete-replay" class="btn btn-secondary">↻ Replay</button>
+          <button id="btn-complete-levels" class="btn btn-glass">◈ Levels</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. GAME OVER OVERLAY -->
+    <div id="overlay-game-over" class="overlay">
+      <div class="modal-card">
+        <span class="eyebrow danger-eyebrow">CONTAINMENT FAILURE</span>
+        <h2>Level Failed</h2>
+        <p id="gameover-reason" class="gameover-reason">Time Expired!</p>
+        <div class="res-box single-res">
+          <span>SCORE REACHED</span>
+          <strong id="gameover-score">0</strong>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-gameover-retry" class="btn btn-primary">↻ Retry Level</button>
+          <button id="btn-gameover-levels" class="btn btn-secondary">◈ Level Select</button>
+          <button id="btn-gameover-menu" class="btn btn-glass">⌂ Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. FINAL VICTORY SCREEN -->
+    <section id="screen-victory" class="screen">
+      <div class="panel-container victory-panel">
+        <div class="victory-crown">★ ★ ★</div>
+        <h1 class="victory-headline">CONGRATULATIONS!</h1>
+        <p class="victory-subheadline">YOU HAVE MASTERED THE MAGNETIC FIELD!</p>
+
+        <div class="result-stats-row">
+          <div class="res-box">
+            <span>TOTAL SCORE</span>
+            <strong id="victory-total-score">0</strong>
+          </div>
+          <div class="res-box">
+            <span>TOTAL BEST TIME</span>
+            <strong id="victory-total-time">00:00</strong>
+          </div>
+        </div>
+
+        <div id="victory-levels-summary" class="victory-levels-list"></div>
+
+        <div class="modal-actions modal-actions-row">
+          <button id="btn-victory-replay" class="btn btn-primary btn-lg">▶ Play From Level 1</button>
+          <button id="btn-victory-menu" class="btn btn-secondary btn-lg">⌂ Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS MODAL -->
+    <div id="modal-settings" class="overlay">
+      <div class="modal-card">
+        <span class="eyebrow">LABORATORY PREFERENCES</span>
+        <h2>Settings</h2>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Sound Effects</span>
+            <input type="checkbox" id="setting-sfx" checked />
+          </label>
+          <label class="setting-row">
+            <span>Background Music</span>
+            <input type="checkbox" id="setting-music" checked />
+          </label>
+          <label class="setting-row">
+            <span>Animated Field Lines</span>
+            <input type="checkbox" id="setting-field-lines" checked />
+          </label>
+          <label class="setting-row">
+            <span>Force Vector Arrows</span>
+            <input type="checkbox" id="setting-force-vectors" checked />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-reset-progress" class="btn btn-danger">Reset Saved Progress</button>
+          <button id="btn-settings-close" class="btn btn-primary">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/collision.js"></script>
+  <script defer src="js/magneticSystem.js"></script>
+  <script defer src="js/objects.js"></script>
+  <script defer src="js/player.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

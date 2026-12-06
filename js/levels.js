@@ -1,0 +1,323 @@
+/**
+ * Level Definitions for G0407 - Magnetic Field
+ * Four distinct levels on a 1200x720 logical arena with unique themes,
+ * mechanics, tutorials, and progressive challenge.
+ */
+
+(function (MF) {
+  const LOGICAL_WIDTH = 1200;
+  const LOGICAL_HEIGHT = 720;
+
+  const LEVELS = [
+  {
+    id: 1,
+    name: 'Magnetic Basics',
+    subtitle: 'Laboratory Calibration',
+    difficulty: 'Easy',
+    badgeColor: '#00e5ff',
+    description:
+      'Learn how magnetic generators attract and repel ferrous metal orbs around lab barriers.',
+    theme: {
+      bgTop: '#071432',
+      bgBottom: '#151c4d',
+      gridColor: 'rgba(0, 229, 255, 0.08)',
+      wallAccent: '#00e5ff',
+      ambientColors: ['#00e5ff', '#8b5cf6', '#ffd166', '#38bdf8'],
+    },
+    timeLimit: 120,
+    maxEnergy: 100,
+    energyDrainPerGen: 2.2,
+    scoreThresholds: {
+      silver: 1200,
+      gold: 1650,
+    },
+    objectiveText: 'Guide the Ferrous Orb around the dividers into the cyan Goal Portal.',
+    tutorials: [
+      {
+        id: 't1',
+        text: 'Welcome to the Magnetic Laboratory! Click Generator [1] (or press 1 then E) to activate its cyan + Attract field.',
+        condition: (state) => state.generators.some((g) => g.active),
+      },
+      {
+        id: 't2',
+        text: 'Observe how the orb curves toward active + fields! Toggle [1] OFF or flip it to - REPEL (Q / right-click), then activate [2] to steer around the barrier.',
+        condition: (state) => state.orbs[0]?.x > 410,
+      },
+      {
+        id: 't3',
+        text: 'Great steering! Now activate Generator [3] to pull the metal orb through the lower passage into the glowing destination!',
+        condition: () => false,
+      },
+    ],
+    orbs: [{ id: 'orb1', x: 140, y: 560, charge: 'ferrous', label: 'Fe' }],
+    generators: [
+      { id: 'G1', x: 240, y: 125, polarity: 1, strengthLevel: 2, range: 510, mode: 'omni', active: false },
+      { id: 'G2', x: 615, y: 535, polarity: 1, strengthLevel: 2, range: 575, mode: 'omni', active: false },
+      { id: 'G3', x: 1045, y: 145, polarity: 1, strengthLevel: 2, range: 610, mode: 'omni', active: false },
+    ],
+    walls: [
+      { x: 380, y: 310, w: 32, h: 396, color: '#00e5ff' },
+      { x: 760, y: 14, w: 32, h: 345, color: '#a855f7' },
+    ],
+    switches: [],
+    gates: [],
+    movingObstacles: [],
+    interferenceZones: [],
+    rechargeStations: [],
+    pathwayBoosters: [],
+    hazards: [],
+    targets: [
+      { id: 'T1', x: 970, y: 245, radius: 42, accepts: 'ferrous', label: 'GOAL' },
+    ],
+    energyCore: null,
+  },
+
+  {
+    id: 2,
+    name: 'Switches & Energy Management',
+    subtitle: 'Advanced Research Sector',
+    difficulty: 'Medium',
+    badgeColor: '#10b981',
+    description:
+      'Trigger magnetic switches to unlock blocked gates, recharge depleted energy, and dodge moving barriers.',
+    theme: {
+      bgTop: '#08122d',
+      bgBottom: '#1c1248',
+      gridColor: 'rgba(16, 185, 129, 0.08)',
+      wallAccent: '#3b82f6',
+      ambientColors: ['#38bdf8', '#10b981', '#fb923c', '#a855f7'],
+    },
+    timeLimit: 115,
+    maxEnergy: 85,
+    energyDrainPerGen: 3.6,
+    scoreThresholds: {
+      silver: 1850,
+      gold: 2450,
+    },
+    objectiveText: 'Activate switches SW-1 & SW-2 to open Gates A & B, recharge energy, and deliver both orbs.',
+    tutorials: [
+      {
+        id: 'l2_t1',
+        text: 'Tip: Upper orb triggers SW-1 to unlock Gate A. Lower orb passes +35⚡ Recharge! Conserve energy by turning off idle generators.',
+        condition: (state) => state.switches.some((s) => s.active),
+      },
+    ],
+    orbs: [
+      { id: 'orbA', x: 120, y: 170, charge: 'ferrous', label: 'Fe-A' },
+      { id: 'orbB', x: 120, y: 550, charge: 'ferrous', label: 'Fe-B' },
+    ],
+    generators: [
+      { id: 'G1', x: 535, y: 95, polarity: 1, strengthLevel: 2, range: 460, mode: 'omni', active: false },
+      { id: 'G2', x: 535, y: 630, polarity: 1, strengthLevel: 2, range: 460, mode: 'omni', active: false },
+      { id: 'G3', x: 800, y: 560, polarity: 1, strengthLevel: 2, range: 440, mode: 'omni', active: false },
+      { id: 'G4', x: 1105, y: 360, polarity: 1, strengthLevel: 2, range: 580, mode: 'omni', active: false },
+    ],
+    walls: [
+      { x: 240, y: 345, w: 610, h: 28, color: '#a855f7' },
+      { x: 560, y: 225, w: 28, h: 120, color: '#3b82f6' },
+      { x: 850, y: 610, w: 28, h: 96, color: '#3b82f6' },
+    ],
+    switches: [
+      { id: 'SW1', x: 400, y: 130, radius: 34, label: 'SW-1', timed: false, active: false },
+      { id: 'SW2', x: 685, y: 560, radius: 34, label: 'SW-2', timed: false, active: false },
+    ],
+    gates: [
+      { id: 'GA', x: 560, y: 373, w: 24, h: 333, orientation: 'vertical', switchIds: ['SW1'], label: 'GATE A' },
+      { id: 'GB', x: 850, y: 14, w: 24, h: 331, orientation: 'vertical', switchIds: ['SW2'], label: 'GATE B' },
+    ],
+    movingObstacles: [
+      { id: 'MO1', x1: 920, y1: 140, x2: 920, y2: 470, w: 22, h: 105, speed: 1.55, phase: 0 },
+    ],
+    interferenceZones: [],
+    rechargeStations: [
+      { id: 'R1', x: 400, y: 590, radius: 28, amount: 35, maxCooldown: 12, cooldown: 0 },
+      { id: 'R2', x: 740, y: 165, radius: 28, amount: 30, maxCooldown: 12, cooldown: 0 },
+    ],
+    pathwayBoosters: [
+      { x: 425, y: 95, w: 280, h: 100, dirX: 1, dirY: 0, force: 260 },
+    ],
+    hazards: [
+      { x: 285, y: 310, radius: 20 },
+      { x: 700, y: 655, radius: 20 },
+    ],
+    targets: [
+      { id: 'T1', x: 1030, y: 308, radius: 45, accepts: 'ferrous', label: 'DOCK A' },
+      { id: 'T2', x: 1030, y: 406, radius: 45, accepts: 'ferrous', label: 'DOCK B' },
+    ],
+    energyCore: null,
+  },
+
+  {
+    id: 3,
+    name: 'Polarity Mastery',
+    subtitle: 'Quantum Power Plant',
+    difficulty: 'Hard',
+    badgeColor: '#ff4ecd',
+    description:
+      'Command opposing + and − charged orbs in sequential order while bypassing magnetic interference zones.',
+    theme: {
+      bgTop: '#13082e',
+      bgBottom: '#2a0d45',
+      gridColor: 'rgba(255, 78, 205, 0.08)',
+      wallAccent: '#ff4ecd',
+      ambientColors: ['#ff4ecd', '#00e5ff', '#10b981', '#fb923c', '#ffd166'],
+    },
+    timeLimit: 140,
+    maxEnergy: 90,
+    energyDrainPerGen: 3.9,
+    scoreThresholds: {
+      silver: 2500,
+      gold: 3300,
+    },
+    objectiveText: 'Deliver Orbs in order: #1 Gold (+) → #2 Pink (−) → #3 Cyan (Fe). Mind interference zones!',
+    tutorials: [
+      {
+        id: 'l3_t1',
+        text: 'Polarity Rule: + Orbs (Gold) are REPELLED by + fields and ATTRACTED by − fields! Press Q or right-click a generator to flip polarity.',
+        condition: (state) => state.targets.some((t) => t.completed),
+      },
+    ],
+    orbs: [
+      { id: 'orbPos', x: 125, y: 135, charge: 'positive', label: '+' },
+      { id: 'orbNeg', x: 125, y: 360, charge: 'negative', label: '−' },
+      { id: 'orbFe', x: 125, y: 585, charge: 'ferrous', label: 'Fe' },
+    ],
+    generators: [
+      { id: 'G1', x: 495, y: 72, polarity: -1, strengthLevel: 2, range: 450, mode: 'omni', active: false },
+      { id: 'G2', x: 495, y: 648, polarity: 1, strengthLevel: 2, range: 450, mode: 'omni', active: false },
+      { id: 'G3', x: 645, y: 420, polarity: 1, strengthLevel: 2, range: 560, mode: 'beam', angle: 0, coneDeg: 54, active: false },
+      { id: 'G4', x: 1120, y: 145, polarity: -1, strengthLevel: 2, range: 740, mode: 'omni', active: false },
+      { id: 'G5', x: 1120, y: 575, polarity: 1, strengthLevel: 2, range: 740, mode: 'omni', active: false },
+    ],
+    walls: [
+      { x: 255, y: 235, w: 185, h: 24, color: '#00e5ff' },
+      { x: 255, y: 465, w: 185, h: 24, color: '#ff4ecd' },
+      { x: 560, y: 155, w: 26, h: 104, color: '#a855f7' },
+      { x: 560, y: 465, w: 26, h: 100, color: '#a855f7' },
+    ],
+    switches: [],
+    gates: [],
+    movingObstacles: [
+      { id: 'MO3_1', x1: 660, y1: 60, x2: 660, y2: 205, w: 22, h: 85, speed: 1.65, phase: 0 },
+      { id: 'MO3_2', x1: 855, y1: 380, x2: 855, y2: 575, w: 22, h: 85, speed: 1.8, phase: 1.5 },
+    ],
+    interferenceZones: [
+      { x: 495, y: 265, radius: 78, dampening: 0.35 },
+      { x: 765, y: 455, radius: 78, dampening: 0.35 },
+    ],
+    rechargeStations: [
+      { id: 'R3_1', x: 495, y: 585, radius: 26, amount: 30, maxCooldown: 12, cooldown: 0 },
+      { id: 'R3_2', x: 775, y: 135, radius: 26, amount: 30, maxCooldown: 12, cooldown: 0 },
+    ],
+    pathwayBoosters: [],
+    hazards: [
+      { x: 315, y: 300, radius: 21 },
+      { x: 765, y: 285, radius: 21 },
+    ],
+    targets: [
+      { id: 'T3_1', x: 1035, y: 150, radius: 40, accepts: 'positive', order: 1, label: '#1 (+)' },
+      { id: 'T3_2', x: 1035, y: 360, radius: 40, accepts: 'negative', order: 2, label: '#2 (−)' },
+      { id: 'T3_3', x: 1035, y: 575, radius: 40, accepts: 'ferrous', order: 3, label: '#3 (Fe)' },
+    ],
+    energyCore: null,
+  },
+
+  {
+    id: 4,
+    name: 'Magnetic Master Challenge',
+    subtitle: 'Omega Fusion Core Facility',
+    difficulty: 'Expert',
+    badgeColor: '#ffd166',
+    description:
+      'Power all three Conduits using timed switches and multi-polarity fields, then ignite the Final Energy Core!',
+    theme: {
+      bgTop: '#060c26',
+      bgBottom: '#22093d',
+      gridColor: 'rgba(255, 209, 102, 0.08)',
+      wallAccent: '#ffd166',
+      ambientColors: ['#ffd166', '#00f5d4', '#ff4ecd', '#3b82f6', '#10b981'],
+    },
+    timeLimit: 180,
+    maxEnergy: 100,
+    energyDrainPerGen: 4.1,
+    scoreThresholds: {
+      silver: 3600,
+      gold: 4700,
+    },
+    objectiveText: 'Stage 1: Power Conduits C1, C2 & C3 to unlock the Central Energy Core!',
+    tutorials: [
+      {
+        id: 'l4_t1',
+        text: 'Final Exam: Hit Timed Switch SW-T1 (12s) to open Gate A for C1, Latch Switch SW-L1 for C2, and route C3 to the bottom Conduit!',
+        condition: (state) => state.energyCore?.unlocked,
+      },
+      {
+        id: 'l4_t2',
+        text: 'ENERGY CORE UNLOCKED! Guide the Master Core Sphere (★) from the top emitter down through the moving shield into the Central Core!',
+        condition: () => false,
+      },
+    ],
+    orbs: [
+      { id: 'orb4_fe', x: 115, y: 130, charge: 'ferrous', label: 'Fe' },
+      { id: 'orb4_pos', x: 115, y: 590, charge: 'positive', label: '+' },
+      { id: 'orb4_neg', x: 115, y: 360, charge: 'negative', label: '−' },
+    ],
+    masterOrbSpawn: { id: 'orb4_master', x: 600, y: 78, charge: 'master', label: '★' },
+    generators: [
+      { id: 'G1', x: 525, y: 76, polarity: 1, strengthLevel: 2, range: 470, mode: 'omni', active: false },
+      { id: 'G2', x: 525, y: 644, polarity: -1, strengthLevel: 2, range: 470, mode: 'omni', active: false },
+      { id: 'G3', x: 600, y: 650, polarity: 1, strengthLevel: 2, range: 600, mode: 'omni', active: false },
+      { id: 'G4', x: 1120, y: 135, polarity: 1, strengthLevel: 2, range: 700, mode: 'omni', active: false },
+      { id: 'G5', x: 1120, y: 585, polarity: -1, strengthLevel: 2, range: 700, mode: 'omni', active: false },
+    ],
+    walls: [
+      { x: 215, y: 230, w: 155, h: 22, color: '#00e5ff' },
+      { x: 215, y: 470, w: 155, h: 22, color: '#ffd166' },
+      { x: 870, y: 240, w: 24, h: 245, color: '#a855f7' },
+    ],
+    switches: [
+      { id: 'SW_T1', x: 445, y: 115, radius: 34, label: 'SW-T1 (12s)', timed: true, duration: 12, remaining: 0, active: false },
+      { id: 'SW_L1', x: 445, y: 600, radius: 34, label: 'SW-L1', timed: false, active: false },
+    ],
+    gates: [
+      { id: 'G_A', x: 870, y: 14, w: 24, h: 226, orientation: 'vertical', switchIds: ['SW_T1'], label: 'TIMED A' },
+      { id: 'G_B', x: 870, y: 485, w: 24, h: 221, orientation: 'vertical', switchIds: ['SW_L1'], label: 'GATE B' },
+    ],
+    movingObstacles: [
+      { id: 'MO4_1', x1: 505, y1: 215, x2: 645, y2: 215, w: 92, h: 20, speed: 1.4, phase: 0 },
+      { id: 'MO4_2', x1: 725, y1: 290, x2: 725, y2: 435, w: 20, h: 82, speed: 1.65, phase: 1.1 },
+    ],
+    interferenceZones: [
+      { x: 445, y: 360, radius: 72, dampening: 0.35 },
+      { x: 785, y: 360, radius: 72, dampening: 0.35 },
+    ],
+    rechargeStations: [
+      { id: 'R4_1', x: 695, y: 120, radius: 26, amount: 35, maxCooldown: 12, cooldown: 0 },
+      { id: 'R4_2', x: 435, y: 485, radius: 26, amount: 35, maxCooldown: 12, cooldown: 0 },
+    ],
+    pathwayBoosters: [
+      { x: 240, y: 330, w: 90, h: 60, dirX: 1, dirY: 0, force: 220 },
+    ],
+    hazards: [
+      { x: 180, y: 265, radius: 20 },
+      { x: 180, y: 455, radius: 20 },
+    ],
+    targets: [
+      { id: 'C1', x: 1035, y: 135, radius: 38, accepts: 'ferrous', label: 'C1 (Fe)' },
+      { id: 'C2', x: 1035, y: 585, radius: 38, accepts: 'positive', label: 'C2 (+)' },
+      { id: 'C3', x: 525, y: 565, radius: 40, accepts: 'negative', label: 'C3 (−)' },
+    ],
+    energyCore: {
+      x: 600,
+      y: 360,
+      radius: 44,
+      unlocked: false,
+      activated: false,
+    },
+  },
+  ];
+
+  MF.LOGICAL_WIDTH = LOGICAL_WIDTH;
+  MF.LOGICAL_HEIGHT = LOGICAL_HEIGHT;
+  MF.LEVELS = LEVELS;
+})((window.MF = window.MF || {}));
