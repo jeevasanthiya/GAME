@@ -383,8 +383,8 @@
     generators: [
       { id: 'G1', x: 505, y: 165, polarity: 1, strengthLevel: 2, range: 388, mode: 'omni', active: false },
       { id: 'G2', x: 505, y: 555, polarity: -1, strengthLevel: 2, range: 388, mode: 'omni', active: false },
-      { id: 'G3', x: 1125, y: 165, polarity: -1, strengthLevel: 2, range: 520, mode: 'omni', active: false },
-      { id: 'G4', x: 1125, y: 555, polarity: 1, strengthLevel: 2, range: 520, mode: 'omni', active: false },
+      { id: 'G3', x: 1105, y: 165, polarity: -1, strengthLevel: 2, range: 388, mode: 'omni', active: false },
+      { id: 'G4', x: 1105, y: 555, polarity: 1, strengthLevel: 2, range: 388, mode: 'omni', active: false },
     ],
     walls: [
       { x: 14, y: 345, w: 1172, h: 28, color: '#00f5d4' },
@@ -411,9 +411,9 @@
     ],
     portals: [
       { id: 'P1_IN', x: 445, y: 165, radius: 28, targetId: 'P1_OUT', color: '#00e5ff', label: 'P1 IN' },
-      { id: 'P1_OUT', x: 700, y: 555, radius: 28, targetId: null, color: '#00e5ff', label: 'P1 OUT' },
+      { id: 'P1_OUT', x: 735, y: 555, radius: 28, targetId: null, color: '#00e5ff', label: 'P1 OUT' },
       { id: 'P2_IN', x: 445, y: 555, radius: 28, targetId: 'P2_OUT', color: '#ffd166', label: 'P2 IN' },
-      { id: 'P2_OUT', x: 700, y: 165, radius: 28, targetId: null, color: '#ffd166', label: 'P2 OUT' },
+      { id: 'P2_OUT', x: 735, y: 165, radius: 28, targetId: null, color: '#ffd166', label: 'P2 OUT' },
     ],
     polarityFilters: [
       { x: 910, y: 75, w: 22, h: 180, allow: 'positive' },
@@ -470,9 +470,9 @@
     ],
     generators: [
       { id: 'G1', x: 455, y: 635, polarity: 1, strengthLevel: 2, range: 460, mode: 'omni', active: false },
-      { id: 'G2', x: 515, y: 90, polarity: 1, strengthLevel: 2, range: 470, mode: 'omni', active: false },
+      { id: 'G2', x: 515, y: 75, polarity: 1, strengthLevel: 2, range: 470, mode: 'omni', active: false },
       { id: 'G3', x: 805, y: 635, polarity: 1, strengthLevel: 2, range: 520, mode: 'omni', active: false },
-      { id: 'G4', x: 1120, y: 165, polarity: 1, strengthLevel: 2, range: 640, mode: 'omni', active: false },
+      { id: 'G4', x: 1120, y: 165, polarity: 1, strengthLevel: 2, range: 710, mode: 'omni', active: false },
       { id: 'G5', x: 1120, y: 560, polarity: 1, strengthLevel: 2, range: 580, mode: 'omni', active: false },
     ],
     walls: [

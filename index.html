@@ -25,7 +25,8 @@
 
         <div class="menu-progress-card">
           <div class="progress-header">
-            <span id="menu-completed-text">0 / 4 Levels Completed</span>
+            <span id="menu-completed-text">0 / 8 Levels Completed</span>
+            <span id="menu-stars-text">0 / 24 ★</span>
             <span id="menu-score-text">Best Total Score: 0</span>
           </div>
           <div class="progress-track">
@@ -35,7 +36,10 @@
 
         <div class="menu-actions">
           <button id="btn-menu-play" class="btn btn-primary btn-lg">▶ Play Game</button>
-          <button id="btn-menu-levels" class="btn btn-secondary btn-lg">◈ Level Selection</button>
+          <div class="menu-actions-duo">
+            <button id="btn-menu-levels" class="btn btn-secondary btn-lg">◈ Level Selection</button>
+            <button id="btn-menu-achievements" class="btn btn-gold btn-lg">🏆 Achievements</button>
+          </div>
           <div class="menu-actions-row">
             <button id="btn-menu-tutorial" class="btn btn-glass">? How to Play</button>
             <button id="btn-menu-settings" class="btn btn-glass">⚙ Settings</button>
@@ -53,7 +57,10 @@
             <span class="eyebrow">SECTOR MATRIX</span>
             <h2>Select Magnetic Lab Sector</h2>
           </div>
-          <button id="btn-levels-back" class="btn btn-glass">← Main Menu</button>
+          <div class="panel-header-actions">
+            <span id="levels-total-stars" class="star-total-pill">★ 0 / 24</span>
+            <button id="btn-levels-back" class="btn btn-glass">← Main Menu</button>
+          </div>
         </header>
         <div id="level-cards-grid" class="level-grid"></div>
       </div>
@@ -96,9 +103,9 @@
             <h3>3. Lab Mechanisms</h3>
             <ul>
               <li><strong>Switches &amp; Gates:</strong> Roll an orb over a switch pad to unlock matching gates. Timed switches show a countdown ring!</li>
-              <li><strong>Recharge Stations (+⚡):</strong> Restore magnetic energy mid-run.</li>
-              <li><strong>Interference Zones:</strong> Purple static fields weaken magnetic pull by 65%.</li>
-              <li><strong>Plasma Hazards:</strong> Disintegrate orbs on contact (−75 pts &amp; respawn).</li>
+              <li><strong>Quantum Portals &amp; Filters:</strong> Portals warp orbs across walls; Polarity Filters only pass matching orb charges.</li>
+              <li><strong>Bumpers &amp; Orbit Shields:</strong> Orange Repulsor Bumpers launch orbs at high speed; satellites deflect incoming trajectories.</li>
+              <li><strong>Recharge &amp; Interference:</strong> Green pads restore energy (+⚡); purple fields dampen magnetic pull by 65%.</li>
             </ul>
           </div>
 
@@ -110,8 +117,8 @@
               <div><kbd>1</kbd>–<kbd>9</kbd><span>Select generator 1–9</span></div>
               <div><kbd>E</kbd> / <kbd>Enter</kbd><span>Power ON / OFF</span></div>
               <div><kbd>B</kbd> &amp; <kbd>←</kbd><kbd>→</kbd><span>Toggle Beam &amp; rotate aim</span></div>
-              <div><kbd>Space</kbd> / <kbd>Esc</kbd><span>Pause / Resume</span></div>
-              <div><kbd>R</kbd> / <kbd>M</kbd><span>Restart level / Mute audio</span></div>
+              <div><kbd>I</kbd> / <kbd>H</kbd> / <kbd>F</kbd><span>Tactical Hint / Help / 1.5x Speed</span></div>
+              <div><kbd>Space</kbd> / <kbd>R</kbd> / <kbd>M</kbd><span>Pause / Restart / Mute</span></div>
             </div>
           </div>
         </div>
@@ -163,6 +170,9 @@
         </div>
 
         <div class="hud-group hud-right">
+          <button id="btn-hud-hint" class="btn-icon btn-hint" title="Show Tactical Hint (I)">💡</button>
+          <button id="btn-hud-help" class="btn-icon" title="Quick Field Guide (H)">?</button>
+          <button id="btn-hud-speed" class="btn-icon btn-speed" title="Toggle Simulation Speed (F)">1x</button>
           <button id="btn-hud-sound" class="btn-icon" title="Mute Audio (M)">🔊</button>
           <button id="btn-hud-restart" class="btn-icon" title="Restart Level (R)">↻</button>
           <button id="btn-hud-pause" class="btn-icon" title="Pause (Space)">⏸</button>
@@ -179,6 +189,14 @@
           <span class="tut-pulse">💡</span>
           <span id="hud-tutorial-text"></span>
         </div>
+        <div id="hud-hint-panel" class="hint-panel" role="status">
+          <div class="hint-head">
+            <span id="hud-hint-title">TACTICAL HINT 1/3</span>
+            <button id="btn-hint-close" class="hint-close" aria-label="Close Hint">✕</button>
+          </div>
+          <p id="hud-hint-text"></p>
+        </div>
+        <div id="canvas-hover-tip" class="hover-tip" aria-hidden="true"></div>
         <canvas id="game-canvas"></canvas>
       </div>
 
@@ -211,6 +229,7 @@
         <h2>Game Paused</h2>
         <div class="modal-actions">
           <button id="btn-pause-resume" class="btn btn-primary">▶ Resume</button>
+          <button id="btn-pause-help" class="btn btn-glass">? Quick Field Guide</button>
           <button id="btn-pause-restart" class="btn btn-secondary">↻ Restart Level</button>
           <button id="btn-pause-settings" class="btn btn-glass">⚙ Settings</button>
           <button id="btn-pause-levels" class="btn btn-glass">◈ Level Select</button>
@@ -286,6 +305,10 @@
             <span>TOTAL BEST TIME</span>
             <strong id="victory-total-time">00:00</strong>
           </div>
+          <div class="res-box">
+            <span>MASTERY STARS</span>
+            <strong id="victory-total-stars">0 / 24 ★</strong>
+          </div>
         </div>
 
         <div id="victory-levels-summary" class="victory-levels-list"></div>
@@ -296,6 +319,61 @@
         </div>
       </div>
     </section>
+
+    <!-- 9. ACHIEVEMENTS & STATS SCREEN -->
+    <section id="screen-achievements" class="screen">
+      <div class="panel-container">
+        <header class="panel-header">
+          <div>
+            <span class="eyebrow">LABORATORY HONORS</span>
+            <h2>Achievements &amp; Telemetry</h2>
+          </div>
+          <button id="btn-achievements-back" class="btn btn-glass">← Main Menu</button>
+        </header>
+        <div id="achievements-stats-bar" class="stats-summary-bar"></div>
+        <div id="achievements-grid" class="achievements-grid"></div>
+      </div>
+    </section>
+
+    <!-- IN-GAME QUICK HELP MODAL -->
+    <div id="modal-help" class="overlay">
+      <div class="modal-card modal-wide help-modal">
+        <span class="eyebrow">LIVE FIELD GUIDE</span>
+        <h2>Quick Reference &amp; Polarity Matrix</h2>
+        <div class="help-matrix">
+          <div class="help-row">
+            <span class="orb-chip chip-fe">Fe</span>
+            <div><strong>Ferrous Orb:</strong> Pulled by <strong>+ Cyan</strong>, pushed by <strong>− Magenta</strong>.</div>
+          </div>
+          <div class="help-row">
+            <span class="orb-chip chip-pos">+</span>
+            <div><strong>Positive Orb:</strong> Pulled by <strong>− Magenta</strong>, pushed by <strong>+ Cyan</strong>.</div>
+          </div>
+          <div class="help-row">
+            <span class="orb-chip chip-neg">−</span>
+            <div><strong>Negative Orb:</strong> Pulled by <strong>+ Cyan</strong>, pushed by <strong>− Magenta</strong>.</div>
+          </div>
+          <div class="help-row">
+            <span class="orb-chip chip-master">★</span>
+            <div><strong>Master Core Sphere:</strong> Follows <strong>+ / −</strong> like Ferrous to ignite Central Cores.</div>
+          </div>
+        </div>
+        <div class="help-shortcuts-mini">
+          <span><kbd>1–9</kbd> Select</span>
+          <span><kbd>E</kbd> Power</span>
+          <span><kbd>Q</kbd> Polarity</span>
+          <span><kbd>B</kbd> Beam</span>
+          <span><kbd>I</kbd> Hint</span>
+          <span><kbd>F</kbd> 1.5x Speed</span>
+          <span><kbd>R</kbd> Restart</span>
+          <span><kbd>Space</kbd> Pause</span>
+        </div>
+        <div class="modal-actions modal-actions-row">
+          <button id="btn-help-hint" class="btn btn-secondary">💡 Reveal Level Hint</button>
+          <button id="btn-help-close" class="btn btn-primary">Back to Lab</button>
+        </div>
+      </div>
+    </div>
 
     <!-- SETTINGS MODAL -->
     <div id="modal-settings" class="overlay">
@@ -319,6 +397,18 @@
             <span>Force Vector Arrows</span>
             <input type="checkbox" id="setting-force-vectors" checked />
           </label>
+          <label class="setting-row">
+            <span>Trajectory Prediction Arc</span>
+            <input type="checkbox" id="setting-trajectory" checked />
+          </label>
+          <label class="setting-row">
+            <span>Colorblind Polarity Labels</span>
+            <input type="checkbox" id="setting-colorblind" />
+          </label>
+          <label class="setting-row">
+            <span>Impact Screen Shake</span>
+            <input type="checkbox" id="setting-shake" checked />
+          </label>
         </div>
         <div class="modal-actions">
           <button id="btn-reset-progress" class="btn btn-danger">Reset Saved Progress</button>
@@ -326,9 +416,13 @@
         </div>
       </div>
     </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
   </div>
 
   <script defer src="js/storage.js"></script>
+  <script defer src="js/achievements.js"></script>
   <script defer src="js/audio.js"></script>
   <script defer src="js/collision.js"></script>
   <script defer src="js/magneticSystem.js"></script>
