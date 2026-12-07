@@ -11,10 +11,16 @@
   const LEVELS = [
   {
     id: 1,
+    sectorTier: 'Phase I · Training Lab',
     name: 'Magnetic Basics',
     subtitle: 'Laboratory Calibration',
     difficulty: 'Easy',
     badgeColor: '#00e5ff',
+    hints: [
+      'Turn ON Generator G1 (+ Attract) to pull the Ferrous orb above the first vertical divider.',
+      'Once the orb clears the first divider (around the top-left), turn OFF G1 and turn ON G2 (+ Attract).',
+      'When the orb reaches the center chamber, turn OFF G2 and activate G3 (+ Attract) to pull it into the Goal Portal.',
+    ],
     description:
       'Learn how magnetic generators attract and repel ferrous metal orbs around lab barriers.',
     theme: {
@@ -74,10 +80,16 @@
 
   {
     id: 2,
+    sectorTier: 'Phase I · Training Lab',
     name: 'Switches & Energy Management',
     subtitle: 'Advanced Research Sector',
     difficulty: 'Medium',
     badgeColor: '#10b981',
+    hints: [
+      'Activate G1 (+ Attract) so the upper orb triggers SW-1, opening Gate A for the lower orb.',
+      'Activate G2 (+ Attract) to pull the lower orb through the +35⚡ Recharge Station, then hand off to G3 (+ Attract) to hit SW-2.',
+      'Once Gate B opens, turn off G1–G3 to save energy and activate G4 (+ Attract) to guide both orbs into Dock A & Dock B.',
+    ],
     description:
       'Trigger magnetic switches to unlock blocked gates, recharge depleted energy, and dodge moving barriers.',
     theme: {
@@ -149,10 +161,16 @@
 
   {
     id: 3,
+    sectorTier: 'Phase I · Training Lab',
     name: 'Polarity Mastery',
     subtitle: 'Quantum Power Plant',
     difficulty: 'Hard',
     badgeColor: '#ff4ecd',
+    hints: [
+      'Targets unlock sequentially! First deliver Gold (+) Orb to #1 using G1 (−) then G4 (−). Remember: − fields attract + orbs!',
+      'Next, deliver Pink (−) Orb to #2: pull it to center with G3 (switch to Omni +), then activate BOTH G4 (+) and G5 (+) together to guide it straight down the middle!',
+      'Finally, deliver Cyan (Fe) Orb to #3 using G2 (+) and G5 (+). Turn off unused generators to preserve energy.',
+    ],
     description:
       'Command opposing + and − charged orbs in sequential order while bypassing magnetic interference zones.',
     theme: {
@@ -224,10 +242,16 @@
 
   {
     id: 4,
+    sectorTier: 'Phase I · Training Lab',
     name: 'Magnetic Master Challenge',
     subtitle: 'Omega Fusion Core Facility',
     difficulty: 'Expert',
     badgeColor: '#ffd166',
+    hints: [
+      'Stage 1: Deliver C1 (Fe) fast! Activate G1 (+) to trigger Timed Switch SW-T1 (12s), then immediately hand off to G4 (+) before Gate A closes.',
+      'Activate G2 (−) to hit SW-L1 and hand off to G5 (−) for C2 (+). Then use G3 (+) to pull the Pink (−) orb into C3 (−).',
+      'Stage 2: When all 3 conduits lock, the Master Sphere (★) spawns at top! Use G3 (+) at Medium/High strength and time the moving shield to pull ★ straight into the Central Core.',
+    ],
     description:
       'Power all three Conduits using timed switches and multi-polarity fields, then ignite the Final Energy Core!',
     theme: {
