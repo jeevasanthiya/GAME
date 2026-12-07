@@ -960,6 +960,89 @@
     ctx.restore();
   }
 
+  function renderPolarityFilter(ctx, filter, time) {
+    ctx.save();
+    const colorMap = {
+      ferrous: '#38bdf8',
+      positive: '#ffd166',
+      negative: '#ff4ecd',
+    };
+    const labelMap = {
+      ferrous: 'Fe ONLY',
+      positive: '+ ONLY',
+      negative: '− ONLY',
+    };
+    const color = colorMap[filter.allow] || '#38bdf8';
+
+    ctx.fillStyle = color + '24';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(filter.x, filter.y, filter.w, filter.h, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Animated scan line
+    ctx.strokeStyle = '#ffffff88';
+    ctx.lineWidth = 1.4;
+    if (filter.h > filter.w) {
+      const scanY = filter.y + ((time * 55) % filter.h);
+      ctx.beginPath();
+      ctx.moveTo(filter.x + 2, scanY);
+      ctx.lineTo(filter.x + filter.w - 2, scanY);
+      ctx.stroke();
+    } else {
+      const scanX = filter.x + ((time * 55) % filter.w);
+      ctx.beginPath();
+      ctx.moveTo(scanX, filter.y + 2);
+      ctx.lineTo(scanX, filter.y + filter.h - 2);
+      ctx.stroke();
+    }
+
+    ctx.font = '800 9px "Orbitron", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = color;
+    ctx.fillText(labelMap[filter.allow] || 'FILTER', filter.x + filter.w / 2, filter.y - 6);
+    ctx.restore();
+  }
+
+  function renderBumper(ctx, bumper, time) {
+    ctx.save();
+    const r = bumper.radius || 24;
+    const hitGlow = clamp(bumper.hitTimer || 0, 0, 1);
+    const color = bumper.color || '#fb923c';
+
+    const aura = ctx.createRadialGradient(bumper.x, bumper.y, 4, bumper.x, bumper.y, r * (1.45 + hitGlow * 0.45));
+    aura.addColorStop(0, color + 'aa');
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.beginPath();
+    ctx.arc(bumper.x, bumper.y, r * (1.45 + hitGlow * 0.45), 0, Math.PI * 2);
+    ctx.fillStyle = aura;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(bumper.x, bumper.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = hitGlow > 0.1 ? color : '#1e1b4b';
+    ctx.fill();
+    ctx.strokeStyle = hitGlow > 0.1 ? '#ffffff' : color;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    const pulseR = r * (0.45 + 0.15 * Math.sin(time * 6));
+    ctx.beginPath();
+    ctx.arc(bumper.x, bumper.y, pulseR, 0, Math.PI * 2);
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.font = '800 10px "Orbitron", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('⚡', bumper.x, bumper.y + 0.5);
+    ctx.restore();
+  }
+
   function stepWorldPhysics({
   dt,
   width,
@@ -1030,6 +1113,12 @@
     }
   }
 
+  for (const b of bumpers) {
+    if ((b.hitTimer || 0) > 0) {
+      b.hitTimer = Math.max(0, b.hitTimer - dt * 3);
+    }
+  }
+
   // Sub-step orb movement & collisions (2 substeps for extra stability)
   const subSteps = 2;
   const subDt = dt / subSteps;
@@ -1067,6 +1156,25 @@
 
       for (const gen of generators) {
         resolveCircleStaticCircle(orb, gen, gen.radius, 0.42);
+      }
+
+      // Polarity Filters: allow matching charge, block others
+      for (const pf of polarityFilters) {
+        if (pf.allow && orb.charge !== pf.allow && orb.charge !== 'master') {
+          if (resolveCircleRect(orb, pf, 0.48)) {
+            if (step === 0) {
+              events.push({ type: 'filterBlocked', filter: pf, orb });
+            }
+          }
+        }
+      }
+
+      // Repulsor Bumpers
+      for (const bumper of bumpers) {
+        if (resolveBumperBounce(orb, bumper, bumper.impulse || 310)) {
+          bumper.hitTimer = 1.0;
+          events.push({ type: 'bumperHit', bumper, orb });
+        }
       }
 
       // Locked core acts as a solid shield until unlocked
@@ -1192,6 +1300,8 @@
     renderTargetZone,
     renderEnergyCore,
     renderPortal,
+    renderPolarityFilter,
+    renderBumper,
     stepWorldPhysics,
   };
 })((window.MF = window.MF || {}));
