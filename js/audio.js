@@ -220,6 +220,31 @@
     });
   }
 
+  playPortalWarp() {
+    this._playTone({ freq: 280, endFreq: 960, type: 'sine', duration: 0.2, gain: 0.2 });
+    this._playTone({ freq: 740, endFreq: 360, type: 'triangle', duration: 0.18, gain: 0.15, delay: 0.05 });
+  }
+
+  playBumperBounce() {
+    this._playTone({ freq: 180, endFreq: 620, type: 'triangle', duration: 0.12, gain: 0.22 });
+  }
+
+  playFilterBlock() {
+    this._playTone({ freq: 220, endFreq: 140, type: 'square', duration: 0.11, gain: 0.12 });
+  }
+
+  playHint() {
+    this._playTone({ freq: 587.33, type: 'sine', duration: 0.12, gain: 0.18 });
+    this._playTone({ freq: 880, type: 'triangle', duration: 0.18, gain: 0.16, delay: 0.06 });
+  }
+
+  playAchievement() {
+    const notes = [587.33, 739.99, 880, 1174.66];
+    notes.forEach((n, idx) => {
+      this._playTone({ freq: n, type: 'triangle', duration: 0.22, gain: 0.2, delay: idx * 0.07 });
+    });
+  }
+
   startMusic() {
     if (!this.soundEnabled || !this.musicEnabled) return;
     if (!this._ensureContext()) return;
