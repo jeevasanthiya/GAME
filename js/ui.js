@@ -81,8 +81,15 @@
       toggleMusic: q('setting-music'),
       toggleFieldLines: q('setting-field-lines'),
       toggleForceVectors: q('setting-force-vectors'),
+      toggleTrajectory: q('setting-trajectory'),
+      toggleColorblind: q('setting-colorblind'),
+      toggleShake: q('setting-shake'),
       btnResetProgress: q('btn-reset-progress'),
       btnSettingsClose: q('btn-settings-close'),
+
+      // Help Modal
+      btnHelpHint: q('btn-help-hint'),
+      btnHelpClose: q('btn-help-close'),
 
       // HUD
       hudLevel: q('hud-level'),
@@ -95,6 +102,14 @@
       hudObjective: q('hud-objective'),
       hudTutorialBanner: q('hud-tutorial-banner'),
       hudTutorialText: q('hud-tutorial-text'),
+      hudHintPanel: q('hud-hint-panel'),
+      hudHintTitle: q('hud-hint-title'),
+      hudHintText: q('hud-hint-text'),
+      btnHintClose: q('btn-hint-close'),
+      canvasHoverTip: q('canvas-hover-tip'),
+      btnHudHint: q('btn-hud-hint'),
+      btnHudHelp: q('btn-hud-help'),
+      btnHudSpeed: q('btn-hud-speed'),
       btnHudSound: q('btn-hud-sound'),
       btnHudRestart: q('btn-hud-restart'),
       btnHudPause: q('btn-hud-pause'),
@@ -114,6 +129,7 @@
 
       // Pause Overlay
       btnPauseResume: q('btn-pause-resume'),
+      btnPauseHelp: q('btn-pause-help'),
       btnPauseRestart: q('btn-pause-restart'),
       btnPauseSettings: q('btn-pause-settings'),
       btnPauseLevels: q('btn-pause-levels'),
@@ -141,6 +157,7 @@
       // Final Victory
       victoryTotalScore: q('victory-total-score'),
       victoryTotalTime: q('victory-total-time'),
+      victoryTotalStars: q('victory-total-stars'),
       victoryLevelsSummary: q('victory-levels-summary'),
       btnVictoryReplay: q('btn-victory-replay'),
       btnVictoryMenu: q('btn-victory-menu'),
@@ -168,9 +185,13 @@
     click(this.els.btnTutorialBack, () => this.handlers.onBackToMenu?.());
     click(this.els.btnTutorialStart, () => this.handlers.onPlayGame?.());
 
+    click(this.els.btnHudHint, () => this.handlers.onRequestHint?.());
+    click(this.els.btnHudHelp, () => this.handlers.onToggleHelp?.());
+    click(this.els.btnHudSpeed, () => this.handlers.onToggleSpeed?.());
     click(this.els.btnHudSound, () => this.handlers.onToggleSound?.());
     click(this.els.btnHudRestart, () => this.handlers.onRestartLevel?.());
     click(this.els.btnHudPause, () => this.handlers.onPause?.());
+    click(this.els.btnHintClose, () => this.hideHint());
 
     click(this.els.btnGenPower, () => this.handlers.onGenPower?.());
     click(this.els.btnGenPolarity, () => this.handlers.onGenPolarity?.());
@@ -186,6 +207,7 @@
     }
 
     click(this.els.btnPauseResume, () => this.handlers.onResume?.());
+    click(this.els.btnPauseHelp, () => this.openHelp());
     click(this.els.btnPauseRestart, () => this.handlers.onRestartLevel?.());
     click(this.els.btnPauseSettings, () => this.openSettings());
     click(this.els.btnPauseLevels, () => this.handlers.onOpenLevelSelect?.());
@@ -203,6 +225,11 @@
     click(this.els.btnVictoryMenu, () => this.handlers.onBackToMenu?.());
 
     click(this.els.btnSettingsClose, () => this.closeSettings());
+    click(this.els.btnHelpClose, () => this.closeHelp());
+    click(this.els.btnHelpHint, () => {
+      this.closeHelp();
+      this.handlers.onRequestHint?.();
+    });
 
     const bindSetting = (el, key) => {
       if (!el) return;
@@ -214,6 +241,9 @@
     bindSetting(this.els.toggleMusic, 'musicEnabled');
     bindSetting(this.els.toggleFieldLines, 'showFieldLines');
     bindSetting(this.els.toggleForceVectors, 'showForceVectors');
+    bindSetting(this.els.toggleTrajectory, 'showTrajectoryPreview');
+    bindSetting(this.els.toggleColorblind, 'colorblindLabels');
+    bindSetting(this.els.toggleShake, 'screenShake');
 
     if (this.els.btnResetProgress) {
       this.els.btnResetProgress.addEventListener('click', () => {
@@ -266,11 +296,60 @@
     this.els.settingsModal?.classList.remove('active');
   }
 
+  openHelp() {
+    this.els.helpModal?.classList.add('active');
+  }
+
+  closeHelp() {
+    this.els.helpModal?.classList.remove('active');
+  }
+
+  isHelpOpen() {
+    return Boolean(this.els.helpModal?.classList.contains('active'));
+  }
+
+  showHint(index, total, text) {
+    if (!this.els.hudHintPanel) return;
+    if (this.els.hudHintTitle) {
+      this.els.hudHintTitle.textContent = `TACTICAL HINT ${index} / ${total}`;
+    }
+    if (this.els.hudHintText) {
+      this.els.hudHintText.textContent = text;
+    }
+    this.els.hudHintPanel.classList.add('visible');
+  }
+
+  hideHint() {
+    this.els.hudHintPanel?.classList.remove('visible');
+  }
+
+  updateSpeedButton(speed) {
+    if (!this.els.btnHudSpeed) return;
+    this.els.btnHudSpeed.textContent = speed > 1 ? '1.5x' : '1x';
+    this.els.btnHudSpeed.classList.toggle('fast', speed > 1);
+  }
+
+  updateHoverTip(text, canvasX, canvasY, canvasRect) {
+    const tip = this.els.canvasHoverTip;
+    if (!tip) return;
+    if (!text || !canvasRect) {
+      tip.classList.remove('visible');
+      return;
+    }
+    tip.textContent = text;
+    tip.style.left = `${Math.min(canvasRect.width - 170, Math.max(8, canvasX + 14))}px`;
+    tip.style.top = `${Math.max(8, canvasY - 30)}px`;
+    tip.classList.add('visible');
+  }
+
   syncSettings(settings) {
     if (this.els.toggleSfx) this.els.toggleSfx.checked = settings.soundEnabled;
     if (this.els.toggleMusic) this.els.toggleMusic.checked = settings.musicEnabled;
     if (this.els.toggleFieldLines) this.els.toggleFieldLines.checked = settings.showFieldLines;
     if (this.els.toggleForceVectors) this.els.toggleForceVectors.checked = settings.showForceVectors;
+    if (this.els.toggleTrajectory) this.els.toggleTrajectory.checked = settings.showTrajectoryPreview;
+    if (this.els.toggleColorblind) this.els.toggleColorblind.checked = settings.colorblindLabels;
+    if (this.els.toggleShake) this.els.toggleShake.checked = settings.screenShake;
 
     const soundLabel = settings.soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
     if (this.els.btnMenuSound) this.els.btnMenuSound.textContent = soundLabel;
