@@ -11,6 +11,8 @@
     resolveCircleRect,
     resolveCircleStaticCircle,
     resolveOrbPair,
+    resolveBumperBounce,
+    getOrbitPosition,
   } = MF.Collision;
 
   class ParticleSystem {
@@ -18,6 +20,7 @@
     this.particles = [];
     this.floatingTexts = [];
     this.ambient = [];
+    this.ripples = [];
   }
 
   initAmbient(width, height, colors) {
@@ -81,6 +84,17 @@
     });
   }
 
+  emitRipple(x, y, color = '#00e5ff', maxRadius = 70, life = 0.55) {
+    this.ripples.push({
+      x,
+      y,
+      color,
+      maxRadius,
+      life,
+      maxLife: life,
+    });
+  }
+
   update(dt, width, height) {
     for (const m of this.ambient) {
       m.x += m.vx * dt;
@@ -111,6 +125,14 @@
         this.floatingTexts.splice(i, 1);
       }
     }
+
+    for (let i = this.ripples.length - 1; i >= 0; i--) {
+      const r = this.ripples[i];
+      r.life -= dt;
+      if (r.life <= 0) {
+        this.ripples.splice(i, 1);
+      }
+    }
   }
 
   renderAmbient(ctx) {
@@ -126,6 +148,19 @@
   }
 
   renderForeground(ctx) {
+    for (const r of this.ripples) {
+      const progress = 1 - clamp(r.life / r.maxLife, 0, 1);
+      const radius = 10 + progress * r.maxRadius;
+      ctx.save();
+      ctx.globalAlpha = (1 - progress) * 0.75;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = 3 * (1 - progress) + 0.8;
+      ctx.stroke();
+      ctx.restore();
+    }
+
     for (const p of this.particles) {
       const ratio = clamp(p.life / p.maxLife, 0, 1);
       ctx.globalAlpha = ratio;
@@ -885,6 +920,46 @@
   ctx.restore();
 }
 
+  function renderPortal(ctx, portal, time) {
+    ctx.save();
+    const r = portal.radius || 28;
+    const color = portal.color || '#38bdf8';
+
+    const glow = ctx.createRadialGradient(portal.x, portal.y, 4, portal.x, portal.y, r * 1.6);
+    glow.addColorStop(0, color + '88');
+    glow.addColorStop(0.65, color + '22');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.beginPath();
+    ctx.arc(portal.x, portal.y, r * 1.6, 0, Math.PI * 2);
+    ctx.fillStyle = glow;
+    ctx.fill();
+
+    // Swirling vortex rings
+    for (let i = 0; i < 2; i++) {
+      const rot = time * (i === 0 ? 2.6 : -3.4);
+      ctx.beginPath();
+      ctx.arc(portal.x, portal.y, r - i * 7, rot, rot + Math.PI * 1.35);
+      ctx.strokeStyle = i === 0 ? color : '#ffffff';
+      ctx.lineWidth = i === 0 ? 3 : 1.8;
+      ctx.stroke();
+    }
+
+    ctx.beginPath();
+    ctx.arc(portal.x, portal.y, r * 0.4, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.45 + 0.25 * Math.sin(time * 6);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    if (portal.label) {
+      ctx.font = '700 10px "Orbitron", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillText(portal.label, portal.x, portal.y + r + 14);
+    }
+    ctx.restore();
+  }
+
   function stepWorldPhysics({
   dt,
   width,
@@ -900,6 +975,10 @@
   hazards,
   targets,
   energyCore,
+  portals = [],
+  polarityFilters = [],
+  bumpers = [],
+  orbitObstacles = [],
   time,
 }) {
   const events = [];
@@ -941,6 +1020,13 @@
   for (const st of rechargeStations) {
     if ((st.cooldown || 0) > 0) {
       st.cooldown = Math.max(0, st.cooldown - dt);
+    }
+  }
+
+  // Update orb portal cooldowns
+  for (const orb of orbs) {
+    if ((orb.portalCooldown || 0) > 0) {
+      orb.portalCooldown = Math.max(0, orb.portalCooldown - dt);
     }
   }
 
@@ -1034,6 +1120,25 @@
     }
     if (orb.respawning) continue;
 
+    // Quantum Portals
+    if ((orb.portalCooldown || 0) <= 0 && portals.length > 0) {
+      for (const portal of portals) {
+        if (circleIntersectsCircle(orb, portal, (portal.radius || 28) * 0.72)) {
+          const dest = portals.find((p) => p.id === portal.targetId);
+          if (dest) {
+            const fromX = orb.x;
+            const fromY = orb.y;
+            orb.x = dest.x;
+            orb.y = dest.y;
+            orb.trail = [];
+            orb.portalCooldown = 0.85;
+            events.push({ type: 'portalWarp', from: portal, to: dest, orb, fromX, fromY });
+            break;
+          }
+        }
+      }
+    }
+
     // Targets
     for (const target of targets) {
       if (target.completed) continue;
@@ -1086,6 +1191,7 @@
     renderHazard,
     renderTargetZone,
     renderEnergyCore,
+    renderPortal,
     stepWorldPhysics,
   };
 })((window.MF = window.MF || {}));
