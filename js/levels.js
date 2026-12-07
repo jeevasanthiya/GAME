@@ -339,6 +339,94 @@
       activated: false,
     },
   },
+
+  {
+    id: 5,
+    sectorTier: 'Phase II · Quantum Sectors',
+    name: 'Flux Corridors & Portals',
+    subtitle: 'Subspace Relay Array',
+    difficulty: 'Hard',
+    badgeColor: '#00f5d4',
+    description:
+      'Bridge sealed blast walls using paired Quantum Portals and route each orb through its matching Polarity Filter.',
+    theme: {
+      bgTop: '#05192e',
+      bgBottom: '#0d2b4d',
+      gridColor: 'rgba(0, 245, 212, 0.08)',
+      wallAccent: '#00f5d4',
+      ambientColors: ['#00f5d4', '#38bdf8', '#ffd166', '#a855f7'],
+    },
+    timeLimit: 125,
+    maxEnergy: 95,
+    energyDrainPerGen: 3.8,
+    scoreThresholds: {
+      silver: 2200,
+      gold: 2950,
+    },
+    objectiveText: 'Warp Fe & + orbs across the blast wall via Quantum Portals and pass matching Polarity Filters.',
+    hints: [
+      'Activate G1 (+) to pull the Ferrous orb into Portal P1-IN, warping it into the lower-right sector.',
+      'Activate G2 (−) to pull the Gold (+) orb into Portal P2-IN, warping it into the upper-right sector.',
+      'Use G3 (−) in the upper-right and G4 (+) in the lower-right to pull each orb through its matching Polarity Filter!',
+    ],
+    tutorials: [
+      {
+        id: 'l5_t1',
+        text: 'New Tech: Quantum Portals teleport orbs across solid walls! Polarity Filters only let matching orb charges pass.',
+        condition: (state) => state.orbs.some((o) => o.x > 650),
+      },
+    ],
+    orbs: [
+      { id: 'orb5_fe', x: 120, y: 165, charge: 'ferrous', label: 'Fe' },
+      { id: 'orb5_pos', x: 120, y: 555, charge: 'positive', label: '+' },
+    ],
+    generators: [
+      { id: 'G1', x: 545, y: 165, polarity: 1, strengthLevel: 2, range: 490, mode: 'omni', active: false },
+      { id: 'G2', x: 545, y: 555, polarity: -1, strengthLevel: 2, range: 490, mode: 'omni', active: false },
+      { id: 'G3', x: 1125, y: 165, polarity: -1, strengthLevel: 2, range: 520, mode: 'omni', active: false },
+      { id: 'G4', x: 1125, y: 555, polarity: 1, strengthLevel: 2, range: 520, mode: 'omni', active: false },
+    ],
+    walls: [
+      { x: 14, y: 345, w: 1172, h: 28, color: '#00f5d4' },
+      { x: 910, y: 14, w: 22, h: 61, color: '#38bdf8' },
+      { x: 910, y: 255, w: 22, h: 90, color: '#38bdf8' },
+      { x: 910, y: 373, w: 22, h: 92, color: '#38bdf8' },
+      { x: 910, y: 645, w: 22, h: 61, color: '#38bdf8' },
+    ],
+    switches: [],
+    gates: [],
+    movingObstacles: [
+      { id: 'MO5_1', x1: 845, y1: 45, x2: 845, y2: 230, w: 20, h: 78, speed: 1.5, phase: 0 },
+      { id: 'MO5_2', x1: 845, y1: 405, x2: 845, y2: 600, w: 20, h: 78, speed: 1.5, phase: 1.8 },
+    ],
+    interferenceZones: [],
+    rechargeStations: [
+      { id: 'R5_1', x: 800, y: 165, radius: 26, amount: 30, maxCooldown: 12, cooldown: 0 },
+      { id: 'R5_2', x: 800, y: 555, radius: 26, amount: 30, maxCooldown: 12, cooldown: 0 },
+    ],
+    pathwayBoosters: [],
+    hazards: [
+      { x: 285, y: 80, radius: 21 },
+      { x: 285, y: 640, radius: 21 },
+    ],
+    portals: [
+      { id: 'P1_IN', x: 445, y: 165, radius: 28, targetId: 'P1_OUT', color: '#00e5ff', label: 'P1 IN' },
+      { id: 'P1_OUT', x: 700, y: 555, radius: 28, targetId: null, color: '#00e5ff', label: 'P1 OUT' },
+      { id: 'P2_IN', x: 445, y: 555, radius: 28, targetId: 'P2_OUT', color: '#ffd166', label: 'P2 IN' },
+      { id: 'P2_OUT', x: 700, y: 165, radius: 28, targetId: null, color: '#ffd166', label: 'P2 OUT' },
+    ],
+    polarityFilters: [
+      { x: 910, y: 75, w: 22, h: 180, allow: 'positive' },
+      { x: 910, y: 465, w: 22, h: 180, allow: 'ferrous' },
+    ],
+    bumpers: [],
+    orbitObstacles: [],
+    targets: [
+      { id: 'T5_1', x: 1035, y: 555, radius: 38, accepts: 'ferrous', label: 'DOCK Fe' },
+      { id: 'T5_2', x: 1035, y: 165, radius: 38, accepts: 'positive', label: 'DOCK +' },
+    ],
+    energyCore: null,
+  },
   ];
 
   MF.LOGICAL_WIDTH = LOGICAL_WIDTH;
