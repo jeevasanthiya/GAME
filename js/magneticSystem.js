@@ -59,86 +59,133 @@
         continue;
       }
 
-      let fx = 0;
-      let fy = 0;
+      const res = this.computeNetForceAt(
+        orb.x,
+        orb.y,
+        orb.charge,
+        generators,
+        interferenceZones
+      );
+      orb.inInterference = res.inInterference;
+      orb.netForceX = res.fx;
+      orb.netForceY = res.fy;
+      orb.vx += res.fx * dt;
+      orb.vy += res.fy * dt;
+    }
+  }
 
-      // Check if orb is inside a magnetic interference zone
-      let interferenceFactor = 1.0;
-      orb.inInterference = false;
-      for (const zone of interferenceZones) {
-        const dx = orb.x - zone.x;
-        const dy = orb.y - zone.y;
-        if (dx * dx + dy * dy <= zone.radius * zone.radius) {
-          interferenceFactor = Math.min(interferenceFactor, zone.dampening ?? 0.35);
-          orb.inInterference = true;
-        }
+  computeNetForceAt(px, py, charge, generators, interferenceZones) {
+    let fx = 0;
+    let fy = 0;
+    let interferenceFactor = 1.0;
+    let inInterference = false;
+
+    for (const zone of interferenceZones) {
+      const dx = px - zone.x;
+      const dy = py - zone.y;
+      if (dx * dx + dy * dy <= zone.radius * zone.radius) {
+        interferenceFactor = Math.min(interferenceFactor, zone.dampening ?? 0.35);
+        inInterference = true;
       }
+    }
 
-      for (const gen of generators) {
-        if (!gen.active) continue;
+    const dummyOrb = { charge };
 
-        const dx = gen.x - orb.x;
-        const dy = gen.y - orb.y;
-        const dist = Math.hypot(dx, dy);
-        const effRange = this.getEffectiveRange(gen);
+    for (const gen of generators) {
+      if (!gen.active) continue;
 
-        if (dist > effRange || dist < 1) continue;
+      const dx = gen.x - px;
+      const dy = gen.y - py;
+      const dist = Math.hypot(dx, dy);
+      const effRange = this.getEffectiveRange(gen);
 
-        // Determine attract (+1) vs repel (-1) relative to generator
-        const effectiveSign = this.getEffectivePolaritySign(gen, orb);
-        const strengthMult = STRENGTH_MULTIPLIERS[gen.strengthLevel] || 1.0;
-        const normDist = clamp(dist / effRange, 0, 1);
-        const falloff = Math.pow(1 - normDist, 0.85) * 0.78 + 0.22;
+      if (dist > effRange || dist < 1) continue;
 
-        const ux = dx / dist;
-        const uy = dy / dist;
+      const effectiveSign = this.getEffectivePolaritySign(gen, dummyOrb);
+      const strengthMult = STRENGTH_MULTIPLIERS[gen.strengthLevel] || 1.0;
+      const normDist = clamp(dist / effRange, 0, 1);
+      const falloff = Math.pow(1 - normDist, 0.85) * 0.78 + 0.22;
 
-        if (gen.mode === 'beam') {
-          // Vector from generator to orb
-          const ox = -ux;
-          const oy = -uy;
-          const bx = Math.cos(gen.angle);
-          const by = Math.sin(gen.angle);
-          const dot = clamp(ox * bx + oy * by, -1, 1);
-          const angleDiff = Math.acos(dot);
-          const halfCone = (gen.coneDeg || 50) * (Math.PI / 180);
+      const ux = dx / dist;
+      const uy = dy / dist;
 
-          if (angleDiff <= halfCone) {
-            const coneFactor = 1 - 0.35 * (angleDiff / halfCone);
-            const mag = 720 * strengthMult * falloff * coneFactor;
+      if (gen.mode === 'beam') {
+        const ox = -ux;
+        const oy = -uy;
+        const bx = Math.cos(gen.angle);
+        const by = Math.sin(gen.angle);
+        const dot = clamp(ox * bx + oy * by, -1, 1);
+        const angleDiff = Math.acos(dot);
+        const halfCone = (gen.coneDeg || 50) * (Math.PI / 180);
 
-            if (effectiveSign > 0) {
-              // Attract along beam back toward generator
-              fx += ux * mag;
-              fy += uy * mag;
-            } else {
-              // Repel forward along beam axis + gentle centering toward beam line
-              const perpDist = ox * -by + oy * bx;
-              const centerGain = clamp(-perpDist * 2.2, -180, 180);
-              fx += bx * mag + -by * centerGain;
-              fy += by * mag + bx * centerGain;
-            }
-          } else if (dist < 95) {
-            // Weak near-core field outside cone
-            const mag = 160 * strengthMult * (1 - dist / 95);
-            fx += ux * mag * effectiveSign;
-            fy += uy * mag * effectiveSign;
+        if (angleDiff <= halfCone) {
+          const coneFactor = 1 - 0.35 * (angleDiff / halfCone);
+          const mag = 720 * strengthMult * falloff * coneFactor;
+
+          if (effectiveSign > 0) {
+            fx += ux * mag;
+            fy += uy * mag;
+          } else {
+            const perpDist = ox * -by + oy * bx;
+            const centerGain = clamp(-perpDist * 2.2, -180, 180);
+            fx += bx * mag + -by * centerGain;
+            fy += by * mag + bx * centerGain;
           }
-        } else {
-          // Omni radial magnetic field
-          const mag = 640 * strengthMult * falloff;
+        } else if (dist < 95) {
+          const mag = 160 * strengthMult * (1 - dist / 95);
           fx += ux * mag * effectiveSign;
           fy += uy * mag * effectiveSign;
         }
+      } else {
+        const mag = 640 * strengthMult * falloff;
+        fx += ux * mag * effectiveSign;
+        fy += uy * mag * effectiveSign;
       }
+    }
 
-      fx *= interferenceFactor;
-      fy *= interferenceFactor;
+    return {
+      fx: fx * interferenceFactor,
+      fy: fy * interferenceFactor,
+      inInterference,
+    };
+  }
 
-      orb.netForceX = fx;
-      orb.netForceY = fy;
-      orb.vx += fx * dt;
-      orb.vy += fy * dt;
+  renderTrajectoryPreview(ctx, orbs, generators, interferenceZones) {
+    const stepDt = 0.06;
+    const steps = 12;
+    const damping = Math.exp(-1.55 * stepDt);
+
+    for (const orb of orbs) {
+      if (orb.delivered || orb.respawning) continue;
+      const forceMag = Math.hypot(orb.netForceX, orb.netForceY);
+      const speedMag = Math.hypot(orb.vx, orb.vy);
+      if (forceMag < 18 && speedMag < 18) continue;
+
+      let sx = orb.x;
+      let sy = orb.y;
+      let svx = orb.vx;
+      let svy = orb.vy;
+
+      ctx.save();
+      for (let i = 0; i < steps; i++) {
+        const res = this.computeNetForceAt(sx, sy, orb.charge, generators, interferenceZones);
+        svx = (svx + res.fx * stepDt) * damping;
+        svy = (svy + res.fy * stepDt) * damping;
+        const spd = Math.hypot(svx, svy);
+        if (spd > 290) {
+          svx *= 290 / spd;
+          svy *= 290 / spd;
+        }
+        sx += svx * stepDt;
+        sy += svy * stepDt;
+
+        const alpha = (1 - i / steps) * 0.55;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.4 - (i / steps) * 1.1, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(0, 245, 212, ${alpha.toFixed(2)})`;
+        ctx.fill();
+      }
+      ctx.restore();
     }
   }
 
