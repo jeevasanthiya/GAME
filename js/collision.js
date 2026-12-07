@@ -188,6 +188,37 @@
     return dx * dx + dy * dy <= r * r;
   }
 
+  function resolveBumperBounce(circle, bumper, impulse = 310) {
+    const dx = circle.x - bumper.x;
+    const dy = circle.y - bumper.y;
+    const minDist = circle.radius + (bumper.radius || 24);
+    const distSq = dx * dx + dy * dy;
+
+    if (distSq >= minDist * minDist) return false;
+
+    const dist = Math.sqrt(distSq) || 0.001;
+    const nx = dx / dist;
+    const ny = dy / dist;
+    const overlap = minDist - dist;
+
+    circle.x += nx * (overlap + 2);
+    circle.y += ny * (overlap + 2);
+
+    const outSpeed = Math.max(impulse, Math.hypot(circle.vx, circle.vy) * 1.15);
+    circle.vx = nx * clamp(outSpeed, impulse, 320);
+    circle.vy = ny * clamp(outSpeed, impulse, 320);
+    return true;
+  }
+
+  function getOrbitPosition(orbit, time) {
+    const angle = (orbit.startAngle || 0) + time * (orbit.angularSpeed || 1.4);
+    return {
+      x: orbit.cx + Math.cos(angle) * orbit.orbitRadius,
+      y: orbit.cy + Math.sin(angle) * orbit.orbitRadius,
+      angle,
+    };
+  }
+
   MF.Collision = {
     clamp,
     distance,
@@ -197,5 +228,7 @@
     resolveArenaBounds,
     circleIntersectsRect,
     circleIntersectsCircle,
+    resolveBumperBounce,
+    getOrbitPosition,
   };
 })((window.MF = window.MF || {}));
