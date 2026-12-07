@@ -592,7 +592,7 @@
       `;
     }
     if (this.els.btnCompleteNext) {
-      this.els.btnCompleteNext.style.display = result.levelId < 4 ? 'inline-flex' : 'none';
+      this.els.btnCompleteNext.style.display = result.levelId < 8 ? 'inline-flex' : 'none';
     }
   }
 
@@ -613,6 +613,9 @@
     }
     if (this.els.victoryTotalTime) {
       this.els.victoryTotalTime.textContent = formatTime(totalTime);
+    }
+    if (this.els.victoryTotalStars) {
+      this.els.victoryTotalStars.textContent = `${storage.getTotalStars()} / ${storage.getTotalLevels() * 3} ★`;
     }
     if (this.els.victoryLevelsSummary) {
       this.els.victoryLevelsSummary.innerHTML = '';
