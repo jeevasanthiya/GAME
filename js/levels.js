@@ -610,6 +610,125 @@
     ],
     energyCore: null,
   },
+
+  {
+    id: 8,
+    sectorTier: 'Phase III · Omega Core',
+    name: 'Singularity Omega',
+    subtitle: 'Grand Finale Fusion Reactor',
+    difficulty: 'Expert',
+    badgeColor: '#ff4ecd',
+    description:
+      'Combine Quantum Portals, Polarity Filters, Timed Switches, Repulsor Bumpers, and Orbiting Shields to ignite Singularity Omega!',
+    theme: {
+      bgTop: '#04061a',
+      bgBottom: '#2b063a',
+      gridColor: 'rgba(255, 78, 205, 0.09)',
+      wallAccent: '#ffd166',
+      ambientColors: ['#ffd166', '#ff4ecd', '#00f5d4', '#38bdf8', '#10b981'],
+    },
+    timeLimit: 200,
+    maxEnergy: 100,
+    energyDrainPerGen: 4.1,
+    scoreThresholds: {
+      silver: 4100,
+      gold: 5400,
+    },
+    objectiveText: 'Stage 1: Power Conduits C1, C2 & C3 across portals and filters to unlock Singularity Omega!',
+    hints: [
+      'Use G1 (+) to trigger Timed Switch SW-T1 (11s) and immediately pull Fe through Gate A & the Fe ONLY filter into C1 with G4 (+).',
+      'Use G2 (−) to hit SW-L1 and hand off to G5 (−) through Gate B & the + ONLY filter into C2. Use G3 (+) to warp Pink (−) through P8-IN into C3!',
+      'Stage 2: Time G3 (+) at Medium/High strength to thread the Master Sphere (★) past the moving barrier and orbiting shields into Singularity Omega!',
+    ],
+    tutorials: [
+      {
+        id: 'l8_t1',
+        text: 'Omega Protocol: All laboratory technologies are active! Warp Pink (−) via P8-IN and clear all 3 conduits.',
+        condition: (state) => state.energyCore?.unlocked,
+      },
+      {
+        id: 'l8_t2',
+        text: 'SINGULARITY OMEGA UNLOCKED! Thread the Master Sphere (★) past the orbital shields into the Central Core!',
+        condition: () => false,
+      },
+    ],
+    orbs: [
+      { id: 'orb8_fe', x: 115, y: 130, charge: 'ferrous', label: 'Fe' },
+      { id: 'orb8_pos', x: 115, y: 590, charge: 'positive', label: '+' },
+      { id: 'orb8_neg', x: 115, y: 360, charge: 'negative', label: '−' },
+    ],
+    masterOrbSpawn: { id: 'orb8_master', x: 600, y: 75, charge: 'master', label: '★' },
+    generators: [
+      { id: 'G1', x: 525, y: 72, polarity: 1, strengthLevel: 2, range: 470, mode: 'omni', active: false },
+      { id: 'G2', x: 525, y: 648, polarity: -1, strengthLevel: 2, range: 470, mode: 'omni', active: false },
+      { id: 'G3', x: 600, y: 650, polarity: 1, strengthLevel: 2, range: 620, mode: 'omni', active: false },
+      { id: 'G4', x: 1120, y: 130, polarity: 1, strengthLevel: 2, range: 710, mode: 'omni', active: false },
+      { id: 'G5', x: 1120, y: 590, polarity: -1, strengthLevel: 2, range: 710, mode: 'omni', active: false },
+    ],
+    walls: [
+      { x: 210, y: 230, w: 140, h: 22, color: '#00e5ff' },
+      { x: 210, y: 470, w: 140, h: 22, color: '#ffd166' },
+      { x: 865, y: 235, w: 24, h: 250, color: '#a855f7' },
+      { x: 960, y: 14, w: 20, h: 46, color: '#00f5d4' },
+      { x: 960, y: 200, w: 20, h: 35, color: '#00f5d4' },
+      { x: 960, y: 485, w: 20, h: 35, color: '#ffd166' },
+      { x: 960, y: 660, w: 20, h: 46, color: '#ffd166' },
+    ],
+    switches: [
+      { id: 'SW8_T1', x: 445, y: 115, radius: 34, label: 'SW-T1 (11s)', timed: true, duration: 11, remaining: 0, active: false },
+      { id: 'SW8_L1', x: 445, y: 600, radius: 34, label: 'SW-L1', timed: false, active: false },
+    ],
+    gates: [
+      { id: 'G8_A', x: 865, y: 14, w: 24, h: 221, orientation: 'vertical', switchIds: ['SW8_T1'], label: 'TIMED A' },
+      { id: 'G8_B', x: 865, y: 485, w: 24, h: 221, orientation: 'vertical', switchIds: ['SW8_L1'], label: 'GATE B' },
+    ],
+    movingObstacles: [
+      { id: 'MO8_1', x1: 515, y1: 205, x2: 635, y2: 205, w: 78, h: 18, speed: 1.45, phase: 0 },
+    ],
+    interferenceZones: [
+      { x: 440, y: 360, radius: 66, dampening: 0.35 },
+      { x: 765, y: 360, radius: 66, dampening: 0.35 },
+    ],
+    rechargeStations: [
+      { id: 'R8_1', x: 710, y: 125, radius: 26, amount: 35, maxCooldown: 12, cooldown: 0 },
+      { id: 'R8_2', x: 710, y: 590, radius: 26, amount: 35, maxCooldown: 12, cooldown: 0 },
+    ],
+    pathwayBoosters: [
+      { x: 200, y: 330, w: 85, h: 60, dirX: 1, dirY: 0, force: 230 },
+    ],
+    hazards: [
+      { x: 175, y: 268, radius: 19 },
+      { x: 175, y: 452, radius: 19 },
+    ],
+    portals: [
+      { id: 'P8_IN', x: 335, y: 360, radius: 26, targetId: 'P8_OUT', color: '#ff4ecd', label: 'OMEGA IN' },
+      { id: 'P8_OUT', x: 470, y: 495, radius: 26, targetId: null, color: '#ff4ecd', label: 'OMEGA OUT' },
+    ],
+    polarityFilters: [
+      { x: 960, y: 60, w: 20, h: 140, allow: 'ferrous' },
+      { x: 960, y: 520, w: 20, h: 140, allow: 'positive' },
+    ],
+    bumpers: [
+      { x: 690, y: 265, radius: 21, impulse: 290, color: '#fb923c' },
+      { x: 690, y: 455, radius: 21, impulse: 290, color: '#fb923c' },
+    ],
+    orbitObstacles: [
+      { cx: 600, cy: 360, orbitRadius: 96, radius: 14, angularSpeed: 1.5, startAngle: 0 },
+      { cx: 600, cy: 360, orbitRadius: 96, radius: 14, angularSpeed: 1.5, startAngle: Math.PI },
+    ],
+    targets: [
+      { id: 'C1', x: 1045, y: 130, radius: 36, accepts: 'ferrous', label: 'C1 (Fe)' },
+      { id: 'C2', x: 1045, y: 590, radius: 36, accepts: 'positive', label: 'C2 (+)' },
+      { id: 'C3', x: 545, y: 575, radius: 38, accepts: 'negative', label: 'C3 (−)' },
+    ],
+    energyCore: {
+      x: 600,
+      y: 360,
+      radius: 44,
+      unlocked: false,
+      activated: false,
+    },
+  },
   ];
 
   MF.LOGICAL_WIDTH = LOGICAL_WIDTH;
