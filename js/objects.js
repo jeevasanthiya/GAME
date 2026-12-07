@@ -284,7 +284,7 @@
     }
   }
 
-  render(ctx, time, showForceVectors = true) {
+  render(ctx, time, showForceVectors = true, colorblindLabels = false) {
     if (this.delivered) return;
     const palette = this.getColors();
 
@@ -358,6 +358,13 @@
     ctx.fillStyle = '#09142b';
     ctx.fillText(palette.symbol, this.x, this.y + 0.5);
 
+    if (colorblindLabels && !this.respawning) {
+      const cbMap = { positive: 'POS (+)', negative: 'NEG (−)', ferrous: 'IRON (Fe)', master: 'CORE (★)' };
+      ctx.font = '700 9px "Orbitron", sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(cbMap[this.charge] || 'Fe', this.x, this.y - this.radius - 9);
+    }
+
     // Live Net Magnetic Force Vector Indicator
     if (showForceVectors && !this.respawning) {
       const fMag = Math.hypot(this.netForceX, this.netForceY);
@@ -419,7 +426,7 @@
     };
   }
 
-  render(ctx, isSelected, time) {
+  render(ctx, isSelected, time, colorblindLabels = false) {
     const isAttract = this.polarity > 0;
     const accent = isAttract ? '#00e5ff' : '#ff3ca6';
     const dimAccent = isAttract ? '#1d4ed8' : '#9d174d';
@@ -473,11 +480,12 @@
     }
 
     // Center polarity emblem (+ or -)
-    ctx.font = '800 17px "Orbitron", "Segoe UI", sans-serif';
+    ctx.font = '800 15px "Orbitron", "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = this.active ? '#ffffff' : '#94a3b8';
-    ctx.fillText(isAttract ? '+' : '−', this.x, this.y + 1);
+    const polText = colorblindLabels ? (isAttract ? 'N+' : 'S−') : (isAttract ? '+' : '−');
+    ctx.fillText(polText, this.x, this.y + 1);
 
     // Hotkey badge [1..9] top-left
     ctx.beginPath();
