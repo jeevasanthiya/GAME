@@ -8,6 +8,7 @@
     MENU: 'MENU',
     LEVEL_SELECT: 'LEVEL_SELECT',
     TUTORIAL: 'TUTORIAL',
+    ACHIEVEMENTS: 'ACHIEVEMENTS',
     PLAYING: 'PLAYING',
     PAUSED: 'PAUSED',
     LEVEL_COMPLETE: 'LEVEL_COMPLETE',
@@ -38,6 +39,7 @@
         MENU: q('screen-menu'),
         LEVEL_SELECT: q('screen-level-select'),
         TUTORIAL: q('screen-tutorial'),
+        ACHIEVEMENTS: q('screen-achievements'),
         PLAYING: q('screen-playing'),
         PAUSED: q('overlay-paused'),
         LEVEL_COMPLETE: q('overlay-level-complete'),
@@ -45,20 +47,30 @@
         FINAL_VICTORY: q('screen-victory'),
       },
       settingsModal: q('modal-settings'),
+      helpModal: q('modal-help'),
+      toastContainer: q('toast-container'),
 
       // Main Menu
       menuCompletedText: q('menu-completed-text'),
+      menuStarsText: q('menu-stars-text'),
       menuScoreText: q('menu-score-text'),
       menuProgressFill: q('menu-progress-fill'),
       btnMenuPlay: q('btn-menu-play'),
       btnMenuLevels: q('btn-menu-levels'),
+      btnMenuAchievements: q('btn-menu-achievements'),
       btnMenuTutorial: q('btn-menu-tutorial'),
       btnMenuSettings: q('btn-menu-settings'),
       btnMenuSound: q('btn-menu-sound'),
 
       // Level Select
       levelGrid: q('level-cards-grid'),
+      levelsTotalStars: q('levels-total-stars'),
       btnLevelsBack: q('btn-levels-back'),
+
+      // Achievements
+      achievementsStatsBar: q('achievements-stats-bar'),
+      achievementsGrid: q('achievements-grid'),
+      btnAchievementsBack: q('btn-achievements-back'),
 
       // Tutorial
       btnTutorialBack: q('btn-tutorial-back'),
@@ -146,11 +158,13 @@
 
     click(this.els.btnMenuPlay, () => this.handlers.onPlayGame?.());
     click(this.els.btnMenuLevels, () => this.handlers.onOpenLevelSelect?.());
+    click(this.els.btnMenuAchievements, () => this.handlers.onOpenAchievements?.());
     click(this.els.btnMenuTutorial, () => this.handlers.onOpenTutorial?.());
     click(this.els.btnMenuSettings, () => this.openSettings());
     click(this.els.btnMenuSound, () => this.handlers.onToggleSound?.());
 
     click(this.els.btnLevelsBack, () => this.handlers.onBackToMenu?.());
+    click(this.els.btnAchievementsBack, () => this.handlers.onBackToMenu?.());
     click(this.els.btnTutorialBack, () => this.handlers.onBackToMenu?.());
     click(this.els.btnTutorialStart, () => this.handlers.onPlayGame?.());
 
@@ -511,6 +525,53 @@
         this.els.victoryLevelsSummary.appendChild(item);
       }
     }
+  }
+
+  renderAchievements(achievementManager, storage) {
+    if (this.els.achievementsStatsBar) {
+      const stats = storage.getStats();
+      this.els.achievementsStatsBar.innerHTML = `
+        <div class="stat-tile"><span>Sectors Cleared</span><strong>${storage.getCompletedCount()} / ${storage.getTotalLevels()}</strong></div>
+        <div class="stat-tile"><span>Mastery Stars</span><strong>${storage.getTotalStars()} / ${storage.getTotalLevels() * 3} ★</strong></div>
+        <div class="stat-tile"><span>Orbs Delivered</span><strong>${stats.totalDeliveries}</strong></div>
+        <div class="stat-tile"><span>Portals Warped</span><strong>${stats.totalPortals}</strong></div>
+      `;
+    }
+
+    if (this.els.achievementsGrid) {
+      this.els.achievementsGrid.innerHTML = '';
+      for (const ach of achievementManager.getAllWithStatus()) {
+        const card = document.createElement('div');
+        card.className = `ach-card ${ach.unlocked ? 'unlocked' : 'locked'}`;
+        card.innerHTML = `
+          <div class="ach-icon">${ach.icon}</div>
+          <div class="ach-body">
+            <h4>${ach.title}</h4>
+            <p>${ach.desc}</p>
+            <span class="ach-status">${ach.unlocked ? '✓ UNLOCKED' : 'LOCKED'}</span>
+          </div>
+        `;
+        this.els.achievementsGrid.appendChild(card);
+      }
+    }
+  }
+
+  showToast({ icon = '⚡', title = '', message = '', variant = 'info', duration = 3200 }) {
+    const container = this.els.toastContainer;
+    if (!container) return;
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${variant}`;
+    toast.innerHTML = `
+      <span class="toast-icon">${icon}</span>
+      <div>
+        ${title ? `<span class="toast-title">${title}</span>` : ''}
+        <span>${message}</span>
+      </div>
+    `;
+    container.appendChild(toast);
+    window.setTimeout(() => {
+      toast.remove();
+    }, duration);
   }
   }
 
