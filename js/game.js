@@ -32,6 +32,7 @@
     this.storage = storage;
     this.audio = audio;
     this.ui = ui;
+    this.achievements = null;
 
     this.magneticSystem = new MagneticSystem();
     this.particles = new ParticleSystem();
@@ -48,6 +49,9 @@
     this._totalTime = 0;
     this._zeroEnergyStallTimer = 0;
     this._toggleCountSinceProgress = 0;
+    this._simSpeed = 1;
+    this._shakeIntensity = 0;
+    this._hintIndex = 0;
 
     this.player = new PlayerController(this.canvas, LOGICAL_WIDTH, LOGICAL_HEIGHT, {
       isPlaying: () => this.state === GAME_STATES.PLAYING,
@@ -71,6 +75,10 @@
       onTogglePause: () => this.togglePause(),
       onRestart: () => this.restartLevel(),
       onToggleMute: () => this.toggleAudioMute(),
+      onToggleHelp: () => this.toggleHelp(),
+      onRequestHint: () => this.requestHint(),
+      onToggleSpeed: () => this.toggleSimSpeed(),
+      onPointerHover: (pos) => this._handleCanvasHover(pos),
     });
 
     this._onResize = this._handleResize.bind(this);
@@ -122,7 +130,19 @@
   }
 
   _update(dt) {
-    if (this.state === GAME_STATES.MENU || this.state === GAME_STATES.LEVEL_SELECT || this.state === GAME_STATES.TUTORIAL || this.state === GAME_STATES.FINAL_VICTORY) {
+    if (this._shakeIntensity > 0) {
+      this._shakeIntensity = Math.max(0, this._shakeIntensity - dt * 28);
+    }
+
+    if (
+      [
+        GAME_STATES.MENU,
+        GAME_STATES.LEVEL_SELECT,
+        GAME_STATES.TUTORIAL,
+        GAME_STATES.ACHIEVEMENTS,
+        GAME_STATES.FINAL_VICTORY,
+      ].includes(this.state)
+    ) {
       this.menuParticles.update(dt, 1200, 720);
       return;
     }
@@ -130,7 +150,8 @@
     if (!this.world) return;
 
     if (this.state === GAME_STATES.PLAYING) {
-      this._updateGameplay(dt);
+      const scaledDt = Math.min(0.045, dt * this._simSpeed);
+      this._updateGameplay(scaledDt);
     } else if (this.state === GAME_STATES.LEVEL_COMPLETE) {
       this.particles.update(dt, LOGICAL_WIDTH, LOGICAL_HEIGHT);
     }
@@ -571,12 +592,85 @@
 
   // ===== Rendering =====
 
+  toggleSimSpeed() {
+    this._simSpeed = this._simSpeed > 1 ? 1 : 1.5;
+    this.ui.updateSpeedButton(this._simSpeed);
+    this.audio.playClick();
+  }
+
+  triggerScreenShake(intensity = 6) {
+    if (!this.storage.getSettings().screenShake) return;
+    this._shakeIntensity = Math.max(this._shakeIntensity, intensity);
+  }
+
+  _handleCanvasHover(pos) {
+    if (!this.world || this.state !== GAME_STATES.PLAYING) {
+      this.ui.updateHoverTip(null);
+      return;
+    }
+    const w = this.world;
+    const rect = this.canvas.getBoundingClientRect();
+    const cx = (pos.x / LOGICAL_WIDTH) * rect.width;
+    const cy = (pos.y / LOGICAL_HEIGHT) * rect.height;
+
+    let label = null;
+    for (const g of w.generators) {
+      if (Math.hypot(pos.x - g.x, pos.y - g.y) <= g.radius + 10) {
+        const pol = g.polarity > 0 ? '+ Attract' : '− Repel';
+        label = `Generator G${g.index + 1} (${g.active ? 'ON' : 'OFF'} · ${pol} · ${g.mode.toUpperCase()})`;
+        break;
+      }
+    }
+    if (!label) {
+      for (const p of w.portals || []) {
+        if (Math.hypot(pos.x - p.x, pos.y - p.y) <= (p.radius || 28) + 6) {
+          label = p.targetId ? `Quantum Portal (${p.label}) → Teleports orb` : `Portal Exit (${p.label})`;
+          break;
+        }
+      }
+    }
+    if (!label) {
+      for (const pf of w.polarityFilters || []) {
+        if (pos.x >= pf.x && pos.x <= pf.x + pf.w && pos.y >= pf.y && pos.y <= pf.y + pf.h) {
+          label = `Polarity Filter: Allows ${pf.allow.toUpperCase()} orbs only`;
+          break;
+        }
+      }
+    }
+    if (!label) {
+      for (const b of w.bumpers || []) {
+        if (Math.hypot(pos.x - b.x, pos.y - b.y) <= (b.radius || 24) + 6) {
+          label = 'Repulsor Bumper: Launches orbs away on impact';
+          break;
+        }
+      }
+    }
+    if (!label) {
+      for (const sw of w.switches || []) {
+        if (Math.hypot(pos.x - sw.x, pos.y - sw.y) <= sw.radius + 6) {
+          label = sw.timed ? `${sw.label}: Timed Switch (${sw.duration}s)` : `${sw.label}: Latch Switch`;
+          break;
+        }
+      }
+    }
+    if (!label) {
+      for (const st of w.rechargeStations || []) {
+        if (Math.hypot(pos.x - st.x, pos.y - st.y) <= st.radius + 6) {
+          label = `Recharge Station: Restores +${st.amount}⚡ energy`;
+          break;
+        }
+      }
+    }
+    this.ui.updateHoverTip(label, cx, cy, rect);
+  }
+
   _render() {
     if (
       [
         GAME_STATES.MENU,
         GAME_STATES.LEVEL_SELECT,
         GAME_STATES.TUTORIAL,
+        GAME_STATES.ACHIEVEMENTS,
         GAME_STATES.FINAL_VICTORY,
       ].includes(this.state)
     ) {
@@ -671,6 +765,11 @@
 
     ctx.save();
     ctx.scale(scaleX, scaleY);
+    if (this._shakeIntensity > 0.2) {
+      const sx = (Math.random() - 0.5) * this._shakeIntensity * 2;
+      const sy = (Math.random() - 0.5) * this._shakeIntensity * 2;
+      ctx.translate(sx, sy);
+    }
 
     // 1. Background gradient
     const bg = ctx.createLinearGradient(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
