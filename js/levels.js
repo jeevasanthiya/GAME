@@ -517,6 +517,99 @@
     ],
     energyCore: null,
   },
+
+  {
+    id: 7,
+    sectorTier: 'Phase III · Omega Core',
+    name: 'Tri-Core Synchronization',
+    subtitle: 'Orbital Shield Vault',
+    difficulty: 'Expert',
+    badgeColor: '#10b981',
+    description:
+      'Navigate orbiting shield satellites, sequential polarity targets, a subspace portal, and charge-locked filter gates.',
+    theme: {
+      bgTop: '#061029',
+      bgBottom: '#0b2938',
+      gridColor: 'rgba(16, 185, 129, 0.08)',
+      wallAccent: '#10b981',
+      ambientColors: ['#10b981', '#00e5ff', '#ffd166', '#ff4ecd'],
+    },
+    timeLimit: 155,
+    maxEnergy: 95,
+    energyDrainPerGen: 4.0,
+    scoreThresholds: {
+      silver: 2900,
+      gold: 3900,
+    },
+    objectiveText: 'Dock orbs sequentially (#1 + → #2 − → #3 Fe) past orbiting shields and Polarity Filters!',
+    hints: [
+      'Start with Gold (+): activate G1 (−) to clear the left corridor, then use G4 (−) to pull it through the + ONLY filter into #1 (+).',
+      'Next, guide Pink (−) with G3 (+) into Portal P7-IN, warping near the orbital shields, then coordinate G4 (+) and G5 (+) to pull it straight to #2 (−)!',
+      'Finally, steer Cyan (Fe) with G2 (+) and G5 (+) through the Fe ONLY filter into #3 (Fe).',
+    ],
+    tutorials: [
+      {
+        id: 'l7_t1',
+        text: 'Orbital Warning: Rotating shield satellites deflect incoming orbs! Time your pulls through the orbital ring.',
+        condition: (state) => state.targets.some((t) => t.completed),
+      },
+    ],
+    orbs: [
+      { id: 'orb7_pos', x: 120, y: 145, charge: 'positive', label: '+' },
+      { id: 'orb7_neg', x: 120, y: 360, charge: 'negative', label: '−' },
+      { id: 'orb7_fe', x: 120, y: 575, charge: 'ferrous', label: 'Fe' },
+    ],
+    generators: [
+      { id: 'G1', x: 465, y: 80, polarity: -1, strengthLevel: 2, range: 460, mode: 'omni', active: false },
+      { id: 'G2', x: 465, y: 640, polarity: 1, strengthLevel: 2, range: 460, mode: 'omni', active: false },
+      { id: 'G3', x: 560, y: 360, polarity: 1, strengthLevel: 2, range: 520, mode: 'omni', active: false },
+      { id: 'G4', x: 1120, y: 145, polarity: -1, strengthLevel: 2, range: 740, mode: 'omni', active: false },
+      { id: 'G5', x: 1120, y: 575, polarity: 1, strengthLevel: 2, range: 740, mode: 'omni', active: false },
+    ],
+    walls: [
+      { x: 245, y: 235, w: 170, h: 22, color: '#ffd166' },
+      { x: 245, y: 465, w: 170, h: 22, color: '#38bdf8' },
+      { x: 935, y: 14, w: 22, h: 66, color: '#10b981' },
+      { x: 935, y: 215, w: 22, h: 75, color: '#10b981' },
+      { x: 935, y: 430, w: 22, h: 75, color: '#10b981' },
+      { x: 935, y: 640, w: 22, h: 66, color: '#10b981' },
+    ],
+    switches: [],
+    gates: [],
+    movingObstacles: [],
+    interferenceZones: [
+      { x: 615, y: 235, radius: 68, dampening: 0.35 },
+      { x: 615, y: 485, radius: 68, dampening: 0.35 },
+    ],
+    rechargeStations: [
+      { id: 'R7_1', x: 735, y: 145, radius: 26, amount: 30, maxCooldown: 12, cooldown: 0 },
+      { id: 'R7_2', x: 735, y: 575, radius: 26, amount: 30, maxCooldown: 12, cooldown: 0 },
+    ],
+    pathwayBoosters: [],
+    hazards: [
+      { x: 315, y: 295, radius: 19 },
+      { x: 315, y: 425, radius: 19 },
+    ],
+    portals: [
+      { id: 'P7_IN', x: 465, y: 360, radius: 26, targetId: 'P7_OUT', color: '#ff4ecd', label: 'WARP IN' },
+      { id: 'P7_OUT', x: 715, y: 360, radius: 26, targetId: null, color: '#ff4ecd', label: 'WARP OUT' },
+    ],
+    polarityFilters: [
+      { x: 935, y: 80, w: 22, h: 135, allow: 'positive' },
+      { x: 935, y: 505, w: 22, h: 135, allow: 'ferrous' },
+    ],
+    bumpers: [],
+    orbitObstacles: [
+      { cx: 845, cy: 360, orbitRadius: 115, radius: 17, angularSpeed: 1.4, startAngle: 0 },
+      { cx: 845, cy: 360, orbitRadius: 115, radius: 17, angularSpeed: 1.4, startAngle: Math.PI },
+    ],
+    targets: [
+      { id: 'T7_1', x: 1045, y: 145, radius: 38, accepts: 'positive', order: 1, label: '#1 (+)' },
+      { id: 'T7_2', x: 1045, y: 360, radius: 38, accepts: 'negative', order: 2, label: '#2 (−)' },
+      { id: 'T7_3', x: 1045, y: 575, radius: 38, accepts: 'ferrous', order: 3, label: '#3 (Fe)' },
+    ],
+    energyCore: null,
+  },
   ];
 
   MF.LOGICAL_WIDTH = LOGICAL_WIDTH;
