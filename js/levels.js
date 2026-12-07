@@ -427,6 +427,96 @@
     ],
     energyCore: null,
   },
+
+  {
+    id: 6,
+    sectorTier: 'Phase II · Quantum Sectors',
+    name: 'Repulsor Slingshot Matrix',
+    subtitle: 'Kinetic Capacitor Chamber',
+    difficulty: 'Hard',
+    badgeColor: '#fb923c',
+    description:
+      'Harness kinetic Repulsor Bumpers to slingshot orbs around barriers, trigger timed relays, and thread dual gates.',
+    theme: {
+      bgTop: '#160726',
+      bgBottom: '#2d0c3b',
+      gridColor: 'rgba(251, 146, 60, 0.08)',
+      wallAccent: '#fb923c',
+      ambientColors: ['#fb923c', '#ff4ecd', '#ffd166', '#00e5ff'],
+    },
+    timeLimit: 130,
+    maxEnergy: 95,
+    energyDrainPerGen: 3.9,
+    scoreThresholds: {
+      silver: 2400,
+      gold: 3250,
+    },
+    objectiveText: 'Trigger SW-1 to unlock Gate A, hit 10s Timed Switch SW-T2 for Gate B, and dock both orbs!',
+    hints: [
+      'Activate G1 (+) to pull the Ferrous orb across SW-1, unlocking Gate A in the upper lane.',
+      'Use G2 (+) to pull the Pink (−) orb through Gate A onto Timed Switch SW-T2 (10s), then pull it through Gate B with G4 (+).',
+      'Watch out for Repulsor Bumpers — they launch orbs at high speed! Use G3 (+) and G5 (+) to guide the Ferrous orb to Dock Fe.',
+    ],
+    tutorials: [
+      {
+        id: 'l6_t1',
+        text: 'Kinetic Alert: Orange Repulsor Bumpers launch orbs away on contact! Use them for speed boosts or steer clear.',
+        condition: (state) => state.switches.some((s) => s.active),
+      },
+    ],
+    orbs: [
+      { id: 'orb6_fe', x: 120, y: 560, charge: 'ferrous', label: 'Fe' },
+      { id: 'orb6_neg', x: 120, y: 160, charge: 'negative', label: '−' },
+    ],
+    generators: [
+      { id: 'G1', x: 455, y: 635, polarity: 1, strengthLevel: 2, range: 460, mode: 'omni', active: false },
+      { id: 'G2', x: 515, y: 90, polarity: 1, strengthLevel: 2, range: 470, mode: 'omni', active: false },
+      { id: 'G3', x: 805, y: 635, polarity: 1, strengthLevel: 2, range: 520, mode: 'omni', active: false },
+      { id: 'G4', x: 1120, y: 165, polarity: 1, strengthLevel: 2, range: 640, mode: 'omni', active: false },
+      { id: 'G5', x: 1120, y: 560, polarity: 1, strengthLevel: 2, range: 580, mode: 'omni', active: false },
+    ],
+    walls: [
+      { x: 240, y: 345, w: 720, h: 26, color: '#fb923c' },
+      { x: 560, y: 371, w: 24, h: 110, color: '#a855f7' },
+    ],
+    switches: [
+      { id: 'SW6_1', x: 340, y: 585, radius: 32, label: 'SW-1', timed: false, active: false },
+      { id: 'SW6_T2', x: 705, y: 155, radius: 32, label: 'SW-T2 (10s)', timed: true, duration: 10, remaining: 0, active: false },
+    ],
+    gates: [
+      { id: 'G6_A', x: 560, y: 14, w: 24, h: 331, orientation: 'vertical', switchIds: ['SW6_1'], label: 'GATE A' },
+      { id: 'G6_B', x: 890, y: 14, w: 24, h: 331, orientation: 'vertical', switchIds: ['SW6_T2'], label: 'TIMED B' },
+    ],
+    movingObstacles: [
+      { id: 'MO6_1', x1: 950, y1: 390, x2: 950, y2: 590, w: 20, h: 85, speed: 1.55, phase: 0 },
+    ],
+    interferenceZones: [
+      { x: 615, y: 260, radius: 68, dampening: 0.35 },
+    ],
+    rechargeStations: [
+      { id: 'R6_1', x: 665, y: 560, radius: 26, amount: 35, maxCooldown: 12, cooldown: 0 },
+      { id: 'R6_2', x: 790, y: 160, radius: 26, amount: 30, maxCooldown: 12, cooldown: 0 },
+    ],
+    pathwayBoosters: [
+      { x: 420, y: 135, w: 120, h: 65, dirX: 1, dirY: 0, force: 220 },
+    ],
+    hazards: [
+      { x: 280, y: 455, radius: 20 },
+      { x: 830, y: 270, radius: 20 },
+    ],
+    portals: [],
+    polarityFilters: [],
+    bumpers: [
+      { x: 430, y: 455, radius: 24, impulse: 300, color: '#fb923c' },
+      { x: 705, y: 450, radius: 24, impulse: 300, color: '#ff4ecd' },
+    ],
+    orbitObstacles: [],
+    targets: [
+      { id: 'T6_1', x: 1045, y: 560, radius: 38, accepts: 'ferrous', label: 'DOCK Fe' },
+      { id: 'T6_2', x: 1045, y: 165, radius: 38, accepts: 'negative', label: 'DOCK −' },
+    ],
+    energyCore: null,
+  },
   ];
 
   MF.LOGICAL_WIDTH = LOGICAL_WIDTH;
