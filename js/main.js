@@ -10,6 +10,7 @@
 
     const storage = new MF.StorageManager();
     const audio = new MF.AudioManager();
+    const achievements = new MF.AchievementManager(storage);
 
     let game = null;
 
@@ -21,9 +22,13 @@
       onPlayGame: () => game?.playNextUnlockedLevel(),
       onPlayLevel: (id) => game?.startLevel(id),
       onOpenLevelSelect: () => game?.openLevelSelect(),
+      onOpenAchievements: () => game?.openAchievements(),
       onOpenTutorial: () => game?.openTutorial(),
       onBackToMenu: () => game?.goToMenu(),
       onToggleSound: () => game?.toggleAudioMute(),
+      onToggleHelp: () => game?.toggleHelp(),
+      onRequestHint: () => game?.requestHint(),
+      onToggleSpeed: () => game?.toggleSimSpeed(),
       onRestartLevel: () => game?.restartLevel(),
       onPause: () => game?.togglePause(),
       onResume: () => game?.togglePause(),
@@ -44,6 +49,7 @@
       storage,
       audio,
       ui,
+      achievements,
     });
 
     window.addEventListener('beforeunload', () => {

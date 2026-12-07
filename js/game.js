@@ -19,11 +19,15 @@
     renderSwitch,
     renderTargetZone,
     renderWall,
+    renderPortal,
+    renderPolarityFilter,
+    renderBumper,
+    renderOrbitObstacle,
     stepWorldPhysics,
   } = MF.Objects;
 
   class MagneticGame {
-  constructor({ gameCanvas, menuCanvas, storage, audio, ui }) {
+  constructor({ gameCanvas, menuCanvas, storage, audio, ui, achievements }) {
     this.canvas = gameCanvas;
     this.ctx = gameCanvas.getContext('2d');
     this.menuCanvas = menuCanvas;
@@ -32,7 +36,7 @@
     this.storage = storage;
     this.audio = audio;
     this.ui = ui;
-    this.achievements = null;
+    this.achievements = achievements || null;
 
     this.magneticSystem = new MagneticSystem();
     this.particles = new ParticleSystem();
@@ -190,6 +194,10 @@
       hazards: w.hazards,
       targets: w.targets,
       energyCore: w.energyCore,
+      portals: w.portals,
+      polarityFilters: w.polarityFilters,
+      bumpers: w.bumpers,
+      orbitObstacles: w.orbitObstacles,
       time: w.elapsedTime,
     });
 
@@ -223,20 +231,40 @@
     this._updateHUD();
   }
 
+  _notifyAchievements(list) {
+    if (!list || list.length === 0) return;
+    this.audio.playAchievement();
+    for (const ach of list) {
+      this.ui.showToast({
+        icon: ach.icon,
+        title: 'ACHIEVEMENT UNLOCKED',
+        message: `${ach.title} — ${ach.desc}`,
+        variant: 'achievement',
+        duration: 4200,
+      });
+    }
+  }
+
   _handlePhysicsEvents(events) {
     const w = this.world;
     for (const ev of events) {
       if (ev.type === 'switchActivated') {
         this.audio.playSwitchActivate();
         this.particles.emitBurst(ev.sw.x, ev.sw.y, '#10b981', 16, 140);
+        this.particles.emitRipple(ev.sw.x, ev.sw.y, '#10b981', 64);
         if (!ev.sw.scored) {
           ev.sw.scored = true;
           w.baseScore += 150;
           this._toggleCountSinceProgress = 0;
+          this.storage.incrementStat('totalSwitches', 1);
+          if (this.achievements) {
+            this._notifyAchievements(this.achievements.evaluateEvent('switch'));
+          }
           this.particles.addFloatingText(ev.sw.x, ev.sw.y - 24, '+150 SWITCH!', '#34d399');
         }
       } else if (ev.type === 'gateOpen') {
         this.audio.playGateOpen();
+        this.triggerScreenShake(3.5);
         this.particles.addFloatingText(
           ev.gate.x + ev.gate.w / 2,
           ev.gate.y + ev.gate.h / 2,
@@ -250,6 +278,7 @@
         w.baseScore += 60;
         this._toggleCountSinceProgress = 0;
         this.particles.emitBurst(ev.station.x, ev.station.y, '#34d399', 20, 160);
+        this.particles.emitRipple(ev.station.x, ev.station.y, '#34d399', 68);
         this.particles.addFloatingText(
           ev.station.x,
           ev.station.y - 26,
@@ -259,18 +288,46 @@
         this._syncGeneratorDock();
       } else if (ev.type === 'hazardHit') {
         this.audio.playHazardHit();
+        this.triggerScreenShake(7.5);
         w.penalties += 75;
+        w.hazardHitsInRun += 1;
+        this.storage.incrementStat('totalHazardHits', 1);
         this.particles.emitBurst(ev.hazard.x, ev.hazard.y, '#ff4d6d', 24, 210);
+        this.particles.emitRipple(ev.hazard.x, ev.hazard.y, '#ff4d6d', 75);
         this.particles.addFloatingText(ev.hazard.x, ev.hazard.y - 24, '-75 HAZARD', '#fb7185');
+      } else if (ev.type === 'portalWarp') {
+        this.audio.playPortalWarp();
+        w.baseScore += 80;
+        this.storage.incrementStat('totalPortals', 1);
+        if (this.achievements) {
+          this._notifyAchievements(this.achievements.evaluateEvent('portalUsed'));
+        }
+        this.particles.emitBurst(ev.fromX, ev.fromY, ev.from.color || '#00e5ff', 14, 140);
+        this.particles.emitBurst(ev.to.x, ev.to.y, ev.to.color || '#00e5ff', 18, 160);
+        this.particles.emitRipple(ev.to.x, ev.to.y, ev.to.color || '#00e5ff', 68);
+        this.particles.addFloatingText(ev.to.x, ev.to.y - 28, 'QUANTUM WARP +80', '#67e8f9');
+      } else if (ev.type === 'bumperHit') {
+        this.audio.playBumperBounce();
+        this.triggerScreenShake(3);
+        this.particles.emitSpark(ev.bumper.x, ev.bumper.y, ev.bumper.color || '#fb923c', 10);
+        this.particles.emitRipple(ev.bumper.x, ev.bumper.y, ev.bumper.color || '#fb923c', 55, 0.35);
+      } else if (ev.type === 'filterBlocked') {
+        if (!ev.orb._lastFilterToast || this._totalTime - ev.orb._lastFilterToast > 1.2) {
+          ev.orb._lastFilterToast = this._totalTime;
+          this.audio.playFilterBlock();
+          this.particles.addFloatingText(ev.orb.x, ev.orb.y - 20, `${ev.filter.allow.toUpperCase()} ONLY`, '#fbbf24');
+        }
       } else if (ev.type === 'delivered') {
         w.deliveredCount += 1;
         w.baseScore += 500;
         this._toggleCountSinceProgress = 0;
+        this.storage.incrementStat('totalDeliveries', 1);
         this.audio.playDelivery(w.deliveredCount);
         this.particles.emitBurst(ev.target.x, ev.target.y, '#00f5d4', 28, 220);
+        this.particles.emitRipple(ev.target.x, ev.target.y, '#00f5d4', 82);
         this.particles.addFloatingText(ev.target.x, ev.target.y - 28, '+500 DELIVERED!', '#00f5d4');
 
-        // Check Level 4 Stage 2 transition or Level 1-3 completion
+        // Check Stage 2 Core unlock or Level completion
         const allTargetsDone = w.targets.every((t) => t.completed);
         if (allTargetsDone) {
           if (w.energyCore && !w.energyCore.unlocked) {
@@ -282,9 +339,12 @@
       } else if (ev.type === 'coreActivated') {
         w.deliveredCount += 1;
         w.baseScore += 800;
+        this.storage.incrementStat('totalDeliveries', 1);
         this.audio.playCoreUnlock();
+        this.triggerScreenShake(10);
         this.particles.emitBurst(ev.core.x, ev.core.y, '#ffd166', 48, 280, 1.1);
         this.particles.emitBurst(ev.core.x, ev.core.y, '#00f5d4', 36, 200, 1.0);
+        this.particles.emitRipple(ev.core.x, ev.core.y, '#ffd166', 140, 0.85);
         this.particles.addFloatingText(ev.core.x, ev.core.y - 46, 'CORE IGNITED! +800', '#ffd166');
         this._completeCurrentLevel();
       }
@@ -336,8 +396,22 @@
 
     // Turn off active generators
     for (const g of w.generators) g.active = false;
+    this.ui.hideHint();
+    this.ui.updateHoverTip(null);
 
-    if (cfg.id === 4) {
+    if (this.achievements) {
+      const unlocked = this.achievements.evaluateEvent('levelComplete', {
+        levelId: cfg.id,
+        rating,
+        elapsedTime: w.elapsedTime,
+        energyRatio: w.energy / w.maxEnergy,
+        hazardHitsInRun: w.hazardHitsInRun,
+        usedBeamInRun: w.usedBeamInRun,
+      });
+      this._notifyAchievements(unlocked);
+    }
+
+    if (cfg.id === LEVELS.length) {
       this.audio.playVictory();
       this.state = GAME_STATES.FINAL_VICTORY;
       this.ui.showFinalVictory(LEVELS, this.storage, this.sessionRunScore);
@@ -422,6 +496,40 @@
     this.ui.setState(GAME_STATES.TUTORIAL);
   }
 
+  openAchievements() {
+    this.state = GAME_STATES.ACHIEVEMENTS;
+    if (this.achievements) {
+      this.ui.renderAchievements(this.achievements, this.storage);
+    }
+    this.ui.setState(GAME_STATES.ACHIEVEMENTS);
+  }
+
+  toggleHelp() {
+    if (this.ui.isHelpOpen()) {
+      this.ui.closeHelp();
+      if (this.state === GAME_STATES.PAUSED) {
+        this.state = GAME_STATES.PLAYING;
+        this.ui.setState(GAME_STATES.PLAYING);
+      }
+    } else {
+      if (this.state === GAME_STATES.PLAYING) {
+        this.state = GAME_STATES.PAUSED;
+        this.ui.setState(GAME_STATES.PAUSED);
+      }
+      this.ui.openHelp();
+    }
+  }
+
+  requestHint() {
+    if (!this.currentLevelConfig || !this.world) return;
+    const hints = this.currentLevelConfig.hints || [];
+    if (hints.length === 0) return;
+    this._hintIndex = (this._hintIndex % hints.length) + 1;
+    this.audio.playHint();
+    this.storage.incrementStat('hintsUsed', 1);
+    this.ui.showHint(this._hintIndex, hints.length, hints[this._hintIndex - 1]);
+  }
+
   playNextUnlockedLevel() {
     this.audio.unlock();
     const unlocked = this.storage.getUnlockedLevel();
@@ -451,6 +559,10 @@
       rechargeStations: cfg.rechargeStations.map((r) => ({ ...r, cooldown: 0 })),
       pathwayBoosters: cfg.pathwayBoosters.map((b) => ({ ...b })),
       hazards: cfg.hazards.map((h) => ({ ...h })),
+      portals: (cfg.portals || []).map((p) => ({ ...p })),
+      polarityFilters: (cfg.polarityFilters || []).map((pf) => ({ ...pf })),
+      bumpers: (cfg.bumpers || []).map((b) => ({ ...b, hitTimer: 0 })),
+      orbitObstacles: (cfg.orbitObstacles || []).map((o) => ({ ...o })),
       targets: cfg.targets.map((t) => ({ ...t, completed: false })),
       energyCore: cfg.energyCore ? { ...cfg.energyCore, unlocked: false, activated: false } : null,
       tutorials: cfg.tutorials || [],
@@ -464,6 +576,8 @@
       baseScore: 0,
       penalties: 0,
       deliveredCount: 0,
+      hazardHitsInRun: 0,
+      usedBeamInRun: generators.some((g) => g.mode === 'beam'),
       onEnergyDepleted: () => {
         this._syncGeneratorDock();
         this.particles.addFloatingText(LOGICAL_WIDTH / 2, 70, 'ENERGY DEPLETED!', '#fb7185');
@@ -472,9 +586,15 @@
 
     this._zeroEnergyStallTimer = 0;
     this._toggleCountSinceProgress = 0;
+    this._hintIndex = 0;
     this.particles.initAmbient(LOGICAL_WIDTH, LOGICAL_HEIGHT, cfg.theme.ambientColors);
     this.particles.particles = [];
     this.particles.floatingTexts = [];
+    this.particles.ripples = [];
+
+    this.ui.hideHint();
+    this.ui.updateHoverTip(null);
+    this.ui.updateSpeedButton(this._simSpeed);
 
     this.player.selectedGeneratorId = generators[0]?.id || null;
     this.state = GAME_STATES.PLAYING;
@@ -490,7 +610,7 @@
 
   nextLevel() {
     if (!this.currentLevelConfig) return;
-    const nextId = Math.min(4, this.currentLevelConfig.id + 1);
+    const nextId = Math.min(LEVELS.length, this.currentLevelConfig.id + 1);
     this.startLevel(nextId);
   }
 
@@ -559,6 +679,9 @@
     const target = gen || this.player.getSelectedGenerator();
     if (!target) return;
     target.mode = target.mode === 'omni' ? 'beam' : 'omni';
+    if (target.mode === 'beam') {
+      this.world.usedBeamInRun = true;
+    }
     this.audio.playClick();
     this._syncGeneratorDock(target);
   }
@@ -794,8 +917,8 @@
       ctx.stroke();
     }
 
-    // Level 4 decorative rotating laboratory rings around core
-    if (cfg.id === 4) {
+    // Level 4 & Level 8 decorative rotating laboratory rings around core
+    if (cfg.id === 4 || cfg.id === 8) {
       ctx.save();
       ctx.translate(600, 360);
       ctx.rotate(this._totalTime * 0.15);
@@ -824,6 +947,7 @@
     for (const zone of w.interferenceZones) renderInterferenceZone(ctx, zone, this._totalTime);
     for (const st of w.rechargeStations) renderRechargeStation(ctx, st, this._totalTime);
     for (const sw of w.switches) renderSwitch(ctx, sw, this._totalTime);
+    for (const portal of w.portals || []) renderPortal(ctx, portal, this._totalTime);
 
     for (const target of w.targets) {
       const unlocked =
@@ -836,28 +960,49 @@
       renderEnergyCore(ctx, w.energyCore, this._totalTime);
     }
 
-    // 3. Magnetic Fields
+    // 3. Magnetic Fields & Trajectory Prediction
     this.magneticSystem.renderFields(
       ctx,
       w.generators,
       this.player.selectedGeneratorId,
       settings.showFieldLines
     );
+    if (settings.showTrajectoryPreview) {
+      this.magneticSystem.renderTrajectoryPreview(
+        ctx,
+        w.orbs,
+        w.generators,
+        w.interferenceZones
+      );
+    }
 
     // 4. Solid Obstacles & Hazards
     for (const wall of w.walls) renderWall(ctx, wall, cfg.theme.wallAccent);
+    for (const pf of w.polarityFilters || []) renderPolarityFilter(ctx, pf, this._totalTime);
     for (const gate of w.gates) renderGate(ctx, gate, this._totalTime);
     for (const obs of w.movingObstacles) renderMovingObstacle(ctx, obs);
+    for (const orbit of w.orbitObstacles || []) renderOrbitObstacle(ctx, orbit, this._totalTime);
+    for (const bumper of w.bumpers || []) renderBumper(ctx, bumper, this._totalTime);
     for (const haz of w.hazards) renderHazard(ctx, haz, this._totalTime);
 
     // 5. Generators
     for (const gen of w.generators) {
-      gen.render(ctx, gen.id === this.player.selectedGeneratorId, this._totalTime);
+      gen.render(
+        ctx,
+        gen.id === this.player.selectedGeneratorId,
+        this._totalTime,
+        settings.colorblindLabels
+      );
     }
 
     // 6. Metal Orbs
     for (const orb of w.orbs) {
-      orb.render(ctx, this._totalTime, settings.showForceVectors);
+      orb.render(
+        ctx,
+        this._totalTime,
+        settings.showForceVectors,
+        settings.colorblindLabels
+      );
     }
 
     // 7. Particles & Popups
