@@ -1043,6 +1043,36 @@
     ctx.restore();
   }
 
+  function renderOrbitObstacle(ctx, orbit, time) {
+    ctx.save();
+    const pos = getOrbitPosition(orbit, time);
+    const r = orbit.radius || 18;
+
+    // Orbit ring guide
+    ctx.beginPath();
+    ctx.arc(orbit.cx, orbit.cy, orbit.orbitRadius, 0, Math.PI * 2);
+    ctx.setLineDash([5, 7]);
+    ctx.strokeStyle = 'rgba(251, 146, 60, 0.25)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Satellite body
+    const grad = ctx.createRadialGradient(pos.x - 4, pos.y - 4, 2, pos.x, pos.y, r);
+    grad.addColorStop(0, '#fed7aa');
+    grad.addColorStop(0.5, '#fb923c');
+    grad.addColorStop(1, '#9a3412');
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = '#ffedd5';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
   function stepWorldPhysics({
   dt,
   width,
@@ -1177,6 +1207,12 @@
         }
       }
 
+      // Orbiting Shield Satellites
+      for (const orbit of orbitObstacles) {
+        const pos = getOrbitPosition(orbit, time);
+        resolveCircleStaticCircle(orb, pos, orbit.radius || 18, 0.55);
+      }
+
       // Locked core acts as a solid shield until unlocked
       if (energyCore && !energyCore.unlocked) {
         resolveCircleStaticCircle(orb, energyCore, energyCore.radius + 4, 0.45);
@@ -1302,6 +1338,7 @@
     renderPortal,
     renderPolarityFilter,
     renderBumper,
+    renderOrbitObstacle,
     stepWorldPhysics,
   };
 })((window.MF = window.MF || {}));
