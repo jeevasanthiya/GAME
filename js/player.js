@@ -112,6 +112,7 @@
     const hovered = aimGen || bodyGen;
     this.hoverGeneratorId = hovered ? hovered.id : null;
     this.canvas.style.cursor = hovered ? 'pointer' : 'default';
+    this.callbacks.onPointerHover?.(pos);
   }
 
   _handlePointerUp() {
@@ -165,7 +166,27 @@
       return;
     }
 
+    if (key === 'h' || key === 'H') {
+      if (this.callbacks.canTogglePause?.()) {
+        e.preventDefault();
+        this.callbacks.onToggleHelp?.();
+      }
+      return;
+    }
+
     if (!this.callbacks.isPlaying?.()) return;
+
+    if (key === 'i' || key === 'I') {
+      e.preventDefault();
+      this.callbacks.onRequestHint?.();
+      return;
+    }
+
+    if (key === 'f' || key === 'F') {
+      e.preventDefault();
+      this.callbacks.onToggleSpeed?.();
+      return;
+    }
 
     // Number keys 1..9 select generator
     if (/^[1-9]$/.test(key)) {

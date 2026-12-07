@@ -377,12 +377,12 @@
       },
     ],
     orbs: [
-      { id: 'orb5_fe', x: 120, y: 165, charge: 'ferrous', label: 'Fe' },
-      { id: 'orb5_pos', x: 120, y: 555, charge: 'positive', label: '+' },
+      { id: 'orb5_fe', x: 145, y: 165, charge: 'ferrous', label: 'Fe' },
+      { id: 'orb5_pos', x: 145, y: 555, charge: 'positive', label: '+' },
     ],
     generators: [
-      { id: 'G1', x: 545, y: 165, polarity: 1, strengthLevel: 2, range: 490, mode: 'omni', active: false },
-      { id: 'G2', x: 545, y: 555, polarity: -1, strengthLevel: 2, range: 490, mode: 'omni', active: false },
+      { id: 'G1', x: 505, y: 165, polarity: 1, strengthLevel: 2, range: 388, mode: 'omni', active: false },
+      { id: 'G2', x: 505, y: 555, polarity: -1, strengthLevel: 2, range: 388, mode: 'omni', active: false },
       { id: 'G3', x: 1125, y: 165, polarity: -1, strengthLevel: 2, range: 520, mode: 'omni', active: false },
       { id: 'G4', x: 1125, y: 555, polarity: 1, strengthLevel: 2, range: 520, mode: 'omni', active: false },
     ],
