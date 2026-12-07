@@ -360,16 +360,21 @@
   }
 
   updateMenuProgress(storage) {
+    const totalLevels = storage.getTotalLevels();
     const completed = storage.getCompletedCount();
     const totalScore = storage.getTotalBestScore();
+    const totalStars = storage.getTotalStars();
     if (this.els.menuCompletedText) {
-      this.els.menuCompletedText.textContent = `${completed} / 4 Levels Completed`;
+      this.els.menuCompletedText.textContent = `${completed} / ${totalLevels} Levels Completed`;
+    }
+    if (this.els.menuStarsText) {
+      this.els.menuStarsText.textContent = `${totalStars} / ${totalLevels * 3} ★`;
     }
     if (this.els.menuScoreText) {
       this.els.menuScoreText.textContent = `Best Total Score: ${totalScore.toLocaleString()}`;
     }
     if (this.els.menuProgressFill) {
-      this.els.menuProgressFill.style.width = `${(completed / 4) * 100}%`;
+      this.els.menuProgressFill.style.width = `${(completed / totalLevels) * 100}%`;
     }
   }
 
@@ -377,45 +382,66 @@
     const grid = this.els.levelGrid;
     if (!grid) return;
     grid.innerHTML = '';
+    grid.classList.remove('level-grid');
     const unlocked = storage.getUnlockedLevel();
 
+    if (this.els.levelsTotalStars) {
+      this.els.levelsTotalStars.textContent = `★ ${storage.getTotalStars()} / ${storage.getTotalLevels() * 3}`;
+    }
+
+    const tiers = new Map();
     for (const lvl of levels) {
-      const data = storage.getLevelData(lvl.id);
-      const isUnlocked = lvl.id <= unlocked;
-      const card = document.createElement('div');
-      card.className = `level-card ${isUnlocked ? 'unlocked' : 'locked'}`;
-      card.style.setProperty('--card-accent', lvl.badgeColor);
+      const tier = lvl.sectorTier || 'Lab Sectors';
+      if (!tiers.has(tier)) tiers.set(tier, []);
+      tiers.get(tier).push(lvl);
+    }
 
-      const ratingBadge = data.rating
-        ? `<span class="medal medal-${data.rating.toLowerCase()}">${data.rating}</span>`
-        : `<span class="medal medal-none">${data.completed ? 'Cleared' : 'Unplayed'}</span>`;
+    for (const [tierTitle, tierLevels] of tiers.entries()) {
+      const group = document.createElement('div');
+      group.className = 'sector-tier-group';
+      group.innerHTML = `<h3 class="sector-tier-title">${tierTitle}</h3><div class="level-grid"></div>`;
+      const tierGrid = group.querySelector('.level-grid');
 
-      card.innerHTML = `
-        <div class="level-card-top">
-          <span class="level-num">LEVEL 0${lvl.id}</span>
-          <span class="difficulty-pill diff-${lvl.difficulty.toLowerCase()}">${lvl.difficulty}</span>
-        </div>
-        <h3 class="level-card-title">${lvl.name}</h3>
-        <p class="level-card-sub">${lvl.subtitle}</p>
-        <p class="level-card-desc">${lvl.description}</p>
-        <div class="level-card-stats">
-          <div><span class="stat-lbl">Best Score</span><strong>${(data.bestScore || 0).toLocaleString()}</strong></div>
-          <div><span class="stat-lbl">Best Time</span><strong>${data.bestTime !== null ? formatTime(data.bestTime) : '--:--'}</strong></div>
-          <div><span class="stat-lbl">Rating</span>${ratingBadge}</div>
-        </div>
-        <button class="btn-level-play ${isUnlocked ? 'btn-primary' : 'btn-locked'}" ${isUnlocked ? '' : 'disabled'}>
-          ${isUnlocked ? (data.completed ? 'Replay Level' : 'Launch Level') : '🔒 Locked'}
-        </button>
-      `;
+      for (const lvl of tierLevels) {
+        const data = storage.getLevelData(lvl.id);
+        const isUnlocked = lvl.id <= unlocked;
+        const card = document.createElement('div');
+        card.className = `level-card ${isUnlocked ? 'unlocked' : 'locked'}`;
+        card.style.setProperty('--card-accent', lvl.badgeColor);
 
-      if (isUnlocked) {
-        const btn = card.querySelector('.btn-level-play');
-        btn.addEventListener('click', () => {
-          this.handlers.onButtonClick?.();
-          this.handlers.onPlayLevel?.(lvl.id);
-        });
+        const ratingBadge = data.rating
+          ? `<span class="medal medal-${data.rating.toLowerCase()}">${data.rating}</span>`
+          : `<span class="medal medal-none">${data.completed ? 'Cleared' : 'Unplayed'}</span>`;
+
+        card.innerHTML = `
+          <div class="level-card-top">
+            <span class="level-num">LEVEL 0${lvl.id}</span>
+            <span class="difficulty-pill diff-${lvl.difficulty.toLowerCase()}">${lvl.difficulty}</span>
+          </div>
+          <h3 class="level-card-title">${lvl.name}</h3>
+          <p class="level-card-sub">${lvl.subtitle}</p>
+          <p class="level-card-desc">${lvl.description}</p>
+          <div class="level-card-stats">
+            <div><span class="stat-lbl">Best Score</span><strong>${(data.bestScore || 0).toLocaleString()}</strong></div>
+            <div><span class="stat-lbl">Best Time</span><strong>${data.bestTime !== null ? formatTime(data.bestTime) : '--:--'}</strong></div>
+            <div><span class="stat-lbl">Rating</span>${ratingBadge}</div>
+          </div>
+          <button class="btn-level-play ${isUnlocked ? 'btn-primary' : 'btn-locked'}" ${isUnlocked ? '' : 'disabled'}>
+            ${isUnlocked ? (data.completed ? 'Replay Level' : 'Launch Level') : '🔒 Locked'}
+          </button>
+        `;
+
+        if (isUnlocked) {
+          const btn = card.querySelector('.btn-level-play');
+          btn.addEventListener('click', () => {
+            this.handlers.onButtonClick?.();
+            this.handlers.onPlayLevel?.(lvl.id);
+          });
+        }
+        tierGrid.appendChild(card);
       }
-      grid.appendChild(card);
+
+      grid.appendChild(group);
     }
   }
 
